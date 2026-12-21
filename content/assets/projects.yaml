@@ -1,0 +1,19 @@
+title: 'Images projets'
+disk: projects
+source_preset: source
+validate:
+  - 'mimes:jpg,jpeg,png,webp'
+warm_presets:
+  - slide_640
+  - slide_828
+  - slide_1280
+  - slide_1920
+  - slide_2560
+  - slide_3840
+  - slide_640_jpg
+  - slide_828_jpg
+  - slide_1280_jpg
+  - slide_1920_jpg
+  - slide_2560_jpg
+  - slide_3840_jpg
+  - og

@@ -1,0 +1,35 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Statamic 6 Pro (Laravel 13, PHP 8.4, SQLite) site for studio guez, a graphic design studio in Geneva. French only (`resources/sites.yaml`, site handle `fr`). Today it is one page — a full-screen GSAP slideshow built from the `projects` collection — but it is meant to grow into a multi-page site. Deployment mirrors `filogie.website` (GHCR image + self-hosted runners). See `README.md` for setup, deployment and content sync.
+
+## Commands
+
+Everything runs through Sail (`./vendor/bin/sail …`); there is no PHP/Node on the host.
+
+```bash
+sail up -d
+sail test                          # PHPUnit; single test: sail artisan test --filter=Name
+sail bin pint --test               # CI fails on unformatted code; `sail bin pint` fixes
+sail npm run build                 # vite-plus (`vp build`); needs Node >= 22.18 (CI/Docker use 24)
+sail artisan statamic:stache:clear
+```
+
+CI (`.github/workflows/ci.yml`): `npm run build` → `pint --test` → `php artisan test`, then image build + deploy on `preprod`/`main`.
+
+## Architecture
+
+- **Globals vs pages vs projects** — site-wide facts go in global sets (`settings`, `contact`; never name a global `site`, it collides with the Antlers `site` variable). Page content goes on `pages` entries (blueprint `home`, `about`, …). Pages use `template: '@blueprint'`, so blueprint `pages/<handle>` renders `resources/views/pages/<handle>.antlers.html`.
+- **Not versioned** (`/content/*/*/`, `/users`): entries, global values, trees, assets in `storage/app/public`. Only definitions/blueprints are in git. Tests must not write to `content/`: use `Tests\Concerns\InteractsWithContent`, which redirects the writing Stache stores and fakes the asset disks.
+- **Slideshow** — `App\Slideshow\SlideOrder` (pure, seeded `Randomizer` in tests) orders images with no adjacent same-project slides; `App\Slideshow\Slides` (scoped singleton) builds slide data (caption, orientation, srcset/sizes, eager/priority flags) once per request; `{{ slideshow }}` / `{{ slideshow:first }}` / `{{ slideshow:cover }}` expose it. Random per request ⇒ no static caching.
+- **Images** — Glide presets in `config/statamic/assets.php` (`slide_*` webp + `_jpg`, `og`, `source` upload cap). Srcsets are computed in PHP (no `glide:generate` per request). `sizes` in `Slides.php` must match the CSS breakpoints in `resources/css/site.css`. AVIF was evaluated and rejected (Imagick ignores quality, loses texture).
+- **SEO** — `App\Tags\Seo` (`{{ seo }}`) resolves page `seo` fieldset → `settings` global → defaults, builds JSON-LD from `contact`; `noindex` outside production. `/sitemap.xml` via `SitemapController`.
+- **JS** — `resources/js/site.js` wires `slideshow.js` (engine, emits `slideshow:transition`/`slideshow:change`), `controls.js` (input), `logo.js` (dotLottie). `logo.js` must call `setWasmUrl()` before creating `<dotlottie-wc>` (the element starts loading the WASM when upgraded; otherwise it comes from jsDelivr), which is why the template renders a placeholder.
+- **Runtime constraints** — production containers have no writable `.env`, no Composer, no npm; config is cached on deploy, so read env through `config()` (e.g. `app.force_https`). `TRUSTED_PROXIES`/`FORCE_HTTPS` are required behind the host reverse proxy.
+
+## Planned next (PR 2, pending client validation)
+
+À propos overlay at `/a-propos` (server-rendered, opened without page load via `history.pushState`), "+" toggle, 2 s intro logo, single-loop logo, next slide entering from the right + swipe, no loading bar, desktop arrow cursor. The content model already supports it.

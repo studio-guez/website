@@ -1,0 +1,16 @@
+<main>
+    <div class="loading-bar" aria-hidden="true"></div>
+    <div class="slideshow" role="region" aria-roledescription="diaporama" aria-label="Portfolio {{ settings:site_name | sanitize }}">
+        {{ slideshow }}
+            <figure class="slide" data-orientation="{{ orientation }}">
+                {{ partial:slide_picture }}
+                <figcaption>{{ caption | sanitize }}</figcaption>
+            </figure>
+        {{ /slideshow }}
+    </div>
+    <div class="caption" aria-live="polite" role="status"></div>
+</main>
+<nav class="slideshow-nav sr-only" aria-label="Navigation du diaporama">
+    <button type="button" class="prev-btn" aria-label="Image précédente">Précédent</button>
+    <button type="button" class="next-btn" aria-label="Image suivante">Suivant</button>
+</nav>

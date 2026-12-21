@@ -1,0 +1,13 @@
+title: Pages
+icon: pages
+template: '@blueprint'
+layout: layout
+revisions: false
+route: '{parent_uri}/{slug}'
+structure:
+  root: true
+preview_targets:
+  -
+    label: Entry
+    url: '{permalink}'
+    refresh: true

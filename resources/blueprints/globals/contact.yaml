@@ -1,0 +1,56 @@
+title: Contact
+tabs:
+  main:
+    display: Principal
+    sections:
+      -
+        fields:
+          -
+            handle: email
+            field:
+              type: text
+              input_type: email
+              display: E-mail
+              validate:
+                - required
+                - email
+          -
+            handle: instagram_handle
+            field:
+              type: text
+              display: 'Compte Instagram'
+              instructions: 'Ex. « @studioguez ».'
+              width: 50
+          -
+            handle: instagram_url
+            field:
+              type: link
+              display: 'Lien Instagram'
+              width: 50
+      -
+        display: Adresse
+        fields:
+          -
+            handle: street
+            field:
+              type: text
+              display: Rue
+          -
+            handle: postal_code
+            field:
+              type: text
+              display: NPA
+              width: 25
+          -
+            handle: locality
+            field:
+              type: text
+              display: Localité
+              width: 50
+          -
+            handle: country
+            field:
+              type: text
+              display: 'Pays (code)'
+              instructions: 'Code ISO, ex. « CH ».'
+              width: 25

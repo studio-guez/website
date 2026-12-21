@@ -1,0 +1,58 @@
+title: Projet
+tabs:
+  main:
+    display: Contenu
+    sections:
+      -
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              display: Titre
+              instructions: 'Nom du client ou du projet, ex. « Fondation ForPro ».'
+              required: true
+              validate:
+                - required
+          -
+            handle: discipline
+            field:
+              type: text
+              display: Discipline
+              instructions: 'Affichée après le titre dans la légende, ex. « signalétique » → « Fondation ForPro – signalétique ».'
+          -
+            handle: credits
+            field:
+              type: text
+              display: Collaborations
+              instructions: 'Ex. « scénographie ykra », « collab. Rob van Leijsen ». Non affiché pour l’instant.'
+          -
+            handle: gallery
+            field:
+              type: assets
+              display: Images
+              instructions: 'Toutes les images des projets publiés apparaissent dans le diaporama, dans un ordre aléatoire.'
+              container: projects
+              min_files: 1
+              validate:
+                - required
+                - 'mimes:jpg,jpeg,png,webp'
+  sidebar:
+    display: Sidebar
+    sections:
+      -
+        fields:
+          -
+            handle: slug
+            field:
+              type: slug
+              localizable: true
+              validate: 'max:200'
+          -
+            handle: date
+            field:
+              type: date
+              display: Date
+              required: true
+              validate:
+                - required

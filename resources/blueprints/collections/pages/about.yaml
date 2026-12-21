@@ -1,0 +1,85 @@
+title: 'À propos'
+hide: true
+tabs:
+  main:
+    display: Contenu
+    sections:
+      -
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              display: Titre
+              required: true
+              validate:
+                - required
+          -
+            handle: intro
+            field:
+              type: bard
+              display: Présentation
+              buttons:
+                - bold
+                - italic
+                - anchor
+              remove_empty_nodes: trim
+              validate:
+                - required
+      -
+        display: Équipe
+        fields:
+          -
+            handle: team
+            field:
+              type: grid
+              display: Équipe
+              mode: table
+              add_row: 'Ajouter une personne'
+              reorderable: true
+              fields:
+                -
+                  handle: name
+                  field:
+                    type: text
+                    display: Nom
+                    validate:
+                      - required
+                -
+                  handle: role
+                  field:
+                    type: text
+                    display: Rôle
+      -
+        display: 'Services et clients'
+        fields:
+          -
+            handle: services
+            field:
+              type: list
+              display: Services
+              width: 50
+          -
+            handle: clients
+            field:
+              type: list
+              display: Clients
+              width: 50
+  seo:
+    display: SEO
+    sections:
+      -
+        fields:
+          -
+            import: seo
+  sidebar:
+    display: Sidebar
+    sections:
+      -
+        fields:
+          -
+            handle: slug
+            field:
+              type: slug
+              localizable: true
+              validate: 'max:200'

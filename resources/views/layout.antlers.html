@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="{{ site:short_locale }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        {{ partial:seo }}
+        {{ partial:favicons }}
+        <link rel="preload" href="{{ vite:asset src="resources/fonts/SeasonSans-Medium.woff2" }}" as="font" type="font/woff2" crossorigin>
+        {{ yield:head }}
+        {{ vite src="resources/css/site.css|resources/js/site.js" }}
+    </head>
+    <body>
+        {{ template_content }}
+    </body>
+</html>

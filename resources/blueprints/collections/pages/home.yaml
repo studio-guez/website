@@ -1,0 +1,35 @@
+title: Accueil
+hide: true
+tabs:
+  main:
+    display: Contenu
+    sections:
+      -
+        instructions: 'Le diaporama est composé automatiquement à partir des images des projets publiés.'
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              display: Titre
+              required: true
+              validate:
+                - required
+  seo:
+    display: SEO
+    sections:
+      -
+        fields:
+          -
+            import: seo
+  sidebar:
+    display: Sidebar
+    sections:
+      -
+        fields:
+          -
+            handle: slug
+            field:
+              type: slug
+              localizable: true
+              validate: 'max:200'

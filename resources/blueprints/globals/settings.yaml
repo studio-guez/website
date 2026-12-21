@@ -1,0 +1,34 @@
+title: 'Paramètres du site'
+tabs:
+  main:
+    display: Principal
+    sections:
+      -
+        fields:
+          -
+            handle: site_name
+            field:
+              type: text
+              display: 'Nom du site'
+              validate:
+                - required
+          -
+            handle: meta_description
+            field:
+              type: textarea
+              display: 'Description par défaut'
+              instructions: 'Utilisée pour le SEO et le partage lorsque la page n’a pas sa propre description.'
+              character_limit: 160
+              validate:
+                - required
+          -
+            handle: og_image
+            field:
+              type: assets
+              display: 'Image de partage par défaut'
+              instructions: 'Laisser vide pour utiliser la première image du diaporama.'
+              container: assets
+              max_files: 1
+              restrict: true
+              validate:
+                - 'mimes:jpg,jpeg,png,webp'
