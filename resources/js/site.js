@@ -36,9 +36,9 @@ if (root) {
         }
     };
 
-    // Big logo at the bottom of À propos: a different letterform on every
-    // page load; opening the overlay plays one loop back to it.
-    const aboutLogo = createLogo(document.querySelector('.about__logo'), { frame: 'random', align: [0.5, 1] });
+    // Big logo at the bottom of À propos: every opening plays one loop and
+    // stops on a different, random letterform.
+    const aboutLogo = createLogo(document.querySelector('.about__logo'), { frame: 'random', step: 'random', align: [0.5, 1] });
 
     createAbout({
         overlay: document.querySelector('.about'),

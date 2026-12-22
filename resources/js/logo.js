@@ -12,6 +12,11 @@ setWasmUrl(wasmUrl);
 /** Frame of the animation showing the brush "studio guez" logo. */
 const BRUSH_FRAME = 8;
 
+/** Frames of studio-guez-logo.lottie that show the same letterforms. */
+const IDENTICAL_FRAMES = [[0, 1], [2, 3], [5, 6]];
+
+const looksAlike = (a, b) => a === b || IDENTICAL_FRAMES.some((pair) => pair.includes(a) && pair.includes(b));
+
 /** Duration (s) of one loop through every letterform. */
 const LOOP_DURATION = 0.7;
 
@@ -20,9 +25,10 @@ const LOOP_DURATION = 0.7;
  * on one frame of the animation.
  *
  * @param {HTMLElement|null} placeholder element carrying the logo's attributes (class, role, aria-label…)
- * @param {{ frame?: number|'random', step?: number, align?: [number, number] }} [options]
+ * @param {{ frame?: number|'random', step?: number|'random', align?: [number, number] }} [options]
  *   frame: shown at rest at first ('random': any, drawn once loaded);
- *   step: frames the rest frame moves on after every spin (0 = always the same);
+ *   step: frames the rest frame moves on after every spin (0 = always the
+ *   same; 'random' = any frame that looks different from the current one);
  *   align: where the artwork sits when the element is not the animation's
  *   shape ([0, 1] = bottom left, default centred)
  */
@@ -43,6 +49,15 @@ export function createLogo(placeholder, { frame = BRUSH_FRAME, step = 0, align =
 
     let restFrame = frame === 'random' ? 0 : frame;
     let tween = null;
+
+    const nextRest = (current, total) => {
+        if (step !== 'random') {
+            return (current + step) % total;
+        }
+
+        const others = [...Array(total).keys()].filter((candidate) => !looksAlike(candidate, current));
+        return others[Math.floor(Math.random() * others.length)];
+    };
 
     // The element creates its player as soon as it is connected; `load` is
     // emitted by the player, not as a DOM event.
@@ -76,9 +91,9 @@ export function createLogo(placeholder, { frame = BRUSH_FRAME, step = 0, align =
         },
 
         /**
-         * Plays one loop through every letterform and stops `step` frames
-         * further than last time. Called mid-spin, it carries straight on to
-         * the next stop instead.
+         * Plays one loop through every letterform and stops on the next rest
+         * frame (see `step`). Called mid-spin, it carries straight on to the
+         * next stop instead.
          *
          * @param {number} [duration] seconds
          */
@@ -90,7 +105,7 @@ export function createLogo(placeholder, { frame = BRUSH_FRAME, step = 0, align =
             const current = { value: lottie.currentFrame };
             const spinning = tween?.isActive() ?? false;
 
-            restFrame = (restFrame + step) % total;
+            restFrame = nextRest(restFrame, total);
             let end = restFrame;
             while (end <= current.value || (!spinning && end < current.value + total)) {
                 end += total;
