@@ -43,7 +43,8 @@ export function playIntro({ intro, headerLogo, tone = Promise.resolve(null) }) {
     }
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const logo = createLogo(intro.querySelector('.intro__logo'));
+    // A different letterform on every load; the header logo carries on from it.
+    const logo = createLogo(intro.querySelector('.intro__logo'), { frame: 'random' });
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
     return new Promise((resolve) => {

@@ -95,8 +95,8 @@ The homepage slideshow is built from every image of every published project:
 
 ### Front end
 
-- **Intro:** on every page load, the logo plays its loop and, as soon as it
-  stops, moves into the header (`resources/js/intro.js`); any click, tap or key skips it.
+- **Intro:** on every page load, the logo plays its loop from a random
+  letterform and, as soon as it stops, moves into the header (`resources/js/intro.js`); any click, tap or key skips it.
   It is black on white, or white on black when the header logo will be white
   over the first photo, so the logo never changes colour as it lands: the
   server estimates it (`app/Slideshow/LogoTone.php`, cached per image) and
@@ -105,7 +105,7 @@ The homepage slideshow is built from every image of every published project:
   keys, or swipe (left = next). Manual changes are quicker than autoplay and
   can be chained. On desktop the pointer becomes an arrow
   showing the direction (`cursor.js`).
-- **Logo:** starts on the brush "studio guez" (`logo.js`, frame 8 of
+- **Logo:** takes over the intro's letterform (`logo.js`,
   `resources/images/studio-guez-logo.lottie`); every slide change plays one
   loop and stops one letterform further.
 - **Colours:** logo, caption, "+" and cursor turn white over dark images and
