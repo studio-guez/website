@@ -1,0 +1,17 @@
+{{#
+    One responsive slide image. Expects the variables of a {{ slideshow }} item
+    (see App\Slideshow\Slides). Eager slides load immediately, the others get
+    data-src/data-srcset, swapped in by slideshow.js once the page has loaded.
+#}}
+<picture>
+    <source type="image/webp" {{ eager ? 'srcset' : 'data-srcset' }}="{{ srcset_webp | sanitize }}" sizes="{{ sizes }}">
+    <img
+        {{ eager ? 'src' : 'data-src' }}="{{ src | sanitize }}"
+        {{ eager ? 'srcset' : 'data-srcset' }}="{{ srcset_jpg | sanitize }}"
+        sizes="{{ sizes }}"
+        width="{{ width }}"
+        height="{{ height }}"
+        alt="{{ alt | sanitize }}"
+        {{ priority ? 'fetchpriority="high"' : 'decoding="async"' }}
+    >
+</picture>

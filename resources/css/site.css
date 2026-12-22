@@ -1,0 +1,695 @@
+@import "tailwindcss";
+@source "../views";
+
+@font-face {
+    font-family: 'SeasonSans';
+    src: url('../fonts/SeasonSans-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: block;
+}
+
+@font-face {
+    font-family: 'SeasonSans';
+    src: url('../fonts/SeasonSans-MediumItalic.woff2') format('woff2');
+    font-weight: 500;
+    font-style: italic;
+    font-display: block;
+}
+
+/*
+ * Layout measured on the Figma (desktop 1728px, mobile 393px wide).
+ * Keep in sync with the `sizes` built in app/Slideshow/Slides.php.
+ */
+:root {
+    --margin: 2.8125rem;
+    /*
+     * The brush logo (frame 8 of the animation) covers 97.2% of its width and
+     * starts 13.2% below its top edge: 285px wide, 48px from the top here.
+     */
+    --logo-top: 2.375rem;
+    --logo-width: 18.3125rem;
+    --caption-size: 1.375rem;
+    --caption-bottom: 2.25rem;
+    /* Space kept above and below portrait images on desktop. */
+    --portrait-inset: 5.8125rem;
+    --toggle-top: 2.4375rem;
+    --toggle-size: 2.75rem;
+    --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (width < 57rem) {
+    :root {
+        --margin: 1.5rem;
+        --logo-top: 1.5rem;
+        --logo-width: 13.25rem;
+        --caption-size: 1.25rem;
+        --caption-bottom: 1.5rem;
+        --toggle-top: 1.5rem;
+    }
+}
+
+@media (width < 40rem) {
+    :root {
+        --margin: 0.6875rem;
+        --logo-top: 1.4375rem;
+        --logo-width: 9.5625rem;
+        --caption-size: 1rem;
+        --caption-bottom: 1.375rem;
+        --toggle-top: 1.375rem;
+    }
+}
+
+body {
+    font-family: 'SeasonSans', system-ui, -apple-system, sans-serif;
+    height: 100svh;
+    overflow: hidden;
+    background: #F2F2F2;
+    color: #fff;
+    margin: 0;
+}
+
+/*
+ * Every logo is the same animation, cropped to the artwork of all its frames
+ * (1694 × 432). line-height: 0 keeps its inline canvas from adding a gap.
+ */
+.logo,
+.intro__logo,
+.about__logo {
+    display: block;
+    height: auto;
+    aspect-ratio: 1694 / 432;
+    line-height: 0;
+}
+
+.logo {
+    position: absolute;
+    top: var(--logo-top);
+    left: var(--margin);
+    width: var(--logo-width);
+    z-index: 40;
+}
+
+.slideshow {
+    width: 100%;
+    height: 100svh;
+    position: relative;
+    overflow: hidden;
+}
+
+.slide {
+    width: 100%;
+    height: 100svh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    visibility: hidden;
+    background: #F2F2F2;
+    will-change: transform, clip-path, visibility;
+}
+
+.slide figcaption {
+    display: none;
+}
+
+.caption {
+    position: absolute;
+    bottom: var(--caption-bottom);
+    left: var(--margin);
+    text-align: left;
+    font-size: var(--caption-size);
+    z-index: 20;
+    line-height: 1;
+    max-width: 50%;
+    text-wrap: balance;
+}
+
+.slide picture {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+}
+
+.slide[data-orientation="landscape"] img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.slide[data-orientation="portrait"] img {
+    height: calc(100% - 2 * var(--portrait-inset));
+    width: auto;
+    object-fit: contain;
+}
+
+/*
+ * Elements drawn over the slides switch between white (dark image) and black
+ * (light image); resources/js/tone.js sets data-tone from the current slide.
+ */
+[data-tone] {
+    color: #fff;
+    transition: color 0.6s ease, filter 0.6s ease;
+}
+
+[data-tone="light"] {
+    color: #000;
+}
+
+/* The logo animation is drawn in black. */
+.logo[data-tone] {
+    filter: brightness(0) invert(1);
+}
+
+.logo[data-tone="light"] {
+    filter: brightness(0);
+}
+
+/* Arrival intro (resources/js/intro.js): black logo on white, then the slideshow. */
+.intro {
+    display: none;
+}
+
+.has-intro .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    /* Safety net if the script never runs: uncover the site anyway. */
+    animation: intro-timeout 0.4s ease 6s forwards;
+}
+
+@keyframes intro-timeout {
+    to {
+        visibility: hidden;
+        opacity: 0;
+    }
+}
+
+.intro__logo {
+    width: min(36rem, calc(100vw - 2 * var(--margin) - 2rem));
+    transition: filter 0.4s ease;
+}
+
+/*
+ * White on black when the header logo will be white over the first image
+ * (classes from App\Slideshow\LogoTone, corrected by resources/js/intro.js),
+ * so the logo keeps its colour when it lands in the header. Never on
+ * /a-propos, where the header logo is black over the overlay.
+ */
+@media (width >= 57rem) {
+    .intro-dark-wide:not(.is-about-open) .intro {
+        background: #000;
+    }
+
+    .intro-dark-wide:not(.is-about-open) .intro__logo {
+        filter: brightness(0) invert(1);
+    }
+}
+
+@media (width < 57rem) {
+    .intro-dark-narrow:not(.is-about-open) .intro {
+        background: #000;
+    }
+
+    .intro-dark-narrow:not(.is-about-open) .intro__logo {
+        filter: brightness(0) invert(1);
+    }
+}
+
+header .logo {
+    transition: filter 0.6s ease;
+}
+
+.has-intro header .logo {
+    opacity: 0;
+}
+
+/* "+" in the top right corner: opens À propos, turns into "× à propos". */
+.about-toggle {
+    position: absolute;
+    top: var(--toggle-top);
+    right: var(--margin);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    height: var(--toggle-size);
+    border-radius: calc(var(--toggle-size) / 2);
+    /* White border, drawn inside so the toggle stays --toggle-size tall. */
+    box-shadow: inset 0 0 0 1px #fff;
+    background: rgb(255 255 255 / 0.25);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    text-decoration: none;
+    transition: color 0.6s ease, background-color 0.6s var(--ease-soft), padding 0.6s var(--ease-soft);
+}
+
+.about-toggle:hover {
+    background: rgb(255 255 255 / 0.4);
+}
+
+.about-toggle__icon {
+    position: relative;
+    flex: none;
+    width: var(--toggle-size);
+    height: var(--toggle-size);
+    transition: transform 0.8s var(--ease-soft);
+}
+
+.about-toggle__icon::before,
+.about-toggle__icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1rem;
+    height: 1.5px;
+    background: currentColor;
+    translate: -50% -50%;
+}
+
+.about-toggle__icon::after {
+    rotate: 90deg;
+}
+
+.about-toggle__close {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    display: none;
+}
+
+/* Collapsed (but still read by screen readers) until the overlay opens. */
+.about-toggle__label {
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    font-size: 1.25rem;
+    text-transform: lowercase;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+    transition: max-width 0.6s var(--ease-soft), opacity 0.4s ease;
+}
+
+/* Hovering the "+" reveals what it opens. */
+@media (hover: hover) {
+    .about-toggle:hover {
+        padding-right: 1.25rem;
+    }
+
+    .about-toggle:hover .about-toggle__label {
+        max-width: 8rem;
+        opacity: 1;
+        transition: max-width 0.6s var(--ease-soft), opacity 0.4s ease 0.1s;
+    }
+}
+
+.about-toggle:focus-visible {
+    padding-right: 1.25rem;
+}
+
+.about-toggle:focus-visible .about-toggle__label {
+    max-width: 8rem;
+    opacity: 1;
+}
+
+.is-about-open .about-toggle {
+    padding-right: 1.25rem;
+    background: rgb(0 0 0 / 0.06);
+}
+
+.is-about-open .about-toggle__icon {
+    transform: rotate(45deg);
+}
+
+.is-about-open .about-toggle__close {
+    display: inline;
+}
+
+.is-about-open .about-toggle__label {
+    max-width: 8rem;
+    opacity: 1;
+    transition: max-width 0.6s var(--ease-soft), opacity 0.4s ease 0.15s;
+}
+
+/* Header elements are black over the overlay, whatever the image behind. */
+.is-about-open [data-tone] {
+    color: #000;
+}
+
+.is-about-open .logo[data-tone] {
+    filter: brightness(0);
+}
+
+/* The caption would show through the overlay's text. */
+.caption {
+    transition: color 0.6s ease, opacity 0.5s ease;
+}
+
+.is-about-open .caption {
+    opacity: 0;
+}
+
+/* À propos overlay */
+.about {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgb(255 255 255 / 0.82);
+    color: #000;
+    font-size: 1rem;
+    line-height: 1.25;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
+.is-about-open .about {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+}
+
+.about a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+}
+
+.about p,
+.about ul,
+.about address {
+    margin: 0;
+    font-style: normal;
+}
+
+.about ul {
+    padding: 0;
+    list-style: none;
+}
+
+/*
+ * The overlay fits the screen whenever it can: spacing shrinks on shorter
+ * screens and the big logo takes whatever height is left, down to a minimum
+ * (6rem, or its full-width height on phones). Only beyond that does it scroll.
+ */
+.about__content {
+    --about-padding: var(--margin);
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    /* The logo canvas keeps room for its tallest letterforms: that is the margin below it. */
+    padding: clamp(6.5rem, 13.4vh, 9.375rem) var(--about-padding) 0.75rem;
+    box-sizing: border-box;
+}
+
+.about__grid {
+    display: grid;
+    grid-template-columns: 2.9fr 4.8fr 3.3fr 4fr;
+    column-gap: var(--margin);
+    row-gap: clamp(2.5rem, 7.9vh, 5.5rem);
+}
+
+.about__label {
+    margin: 0 0 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.about address {
+    margin-top: 1.25rem;
+}
+
+.about__team,
+.about__clients {
+    columns: 2;
+    column-gap: 1.5rem;
+}
+
+.about__team {
+    max-width: 25rem;
+}
+
+.about__clients {
+    max-width: 21rem;
+}
+
+.about__team li {
+    margin-bottom: 0.625rem;
+    break-inside: avoid;
+}
+
+/* The intro paragraphs sit on the two halves of the grid above. */
+.about__block--intro,
+.about__intro {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+}
+
+.about__block--intro .about__label {
+    grid-column: 1 / -1;
+}
+
+.about__intro {
+    font-size: clamp(1.125rem, min(1.75vw, 2.7vh), 1.875rem);
+    line-height: 1.23;
+    row-gap: 1em;
+}
+
+.about__intro p {
+    grid-column: span 2;
+}
+
+.about__footer {
+    display: flex;
+    flex: 1 0 min(6rem, calc((100vw - 2 * var(--about-padding)) * 432 / 1694));
+    flex-direction: column;
+    margin-top: clamp(0.5rem, 2vh, 1.5rem);
+}
+
+/* Drawn "contain", centred at the bottom of its space (resources/js/site.js). */
+.about__logo {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+}
+
+@media (width < 57rem) {
+    .about__content {
+        padding-top: 6.5rem;
+    }
+
+    .about__grid {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1rem;
+        row-gap: 3.5rem;
+    }
+
+    .about__block--contact,
+    .about__block--team {
+        grid-column: 1 / -1;
+    }
+
+    .about__block--contact {
+        order: 1;
+    }
+
+    .about__block--intro {
+        order: 2;
+    }
+
+    .about__block--team {
+        order: 3;
+    }
+
+    .about__block--services {
+        order: 4;
+    }
+
+    .about__block--clients {
+        order: 5;
+    }
+
+    .about__clients {
+        columns: 1;
+    }
+
+    .about__intro {
+        font-size: 1.1875rem;
+    }
+
+    .about__intro p {
+        grid-column: 1 / -1;
+    }
+
+    /* Header bar over the scrolling overlay. */
+    .is-about-open header::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 35;
+        height: calc(var(--toggle-top) * 2 + var(--toggle-size));
+        border-bottom: 1px solid #000;
+        background: rgb(255 255 255 / 0.9);
+    }
+
+}
+
+@media (width < 57rem) {
+    .about__content {
+        padding-bottom: var(--about-padding);
+    }
+
+    .about__footer {
+        margin-top: 3rem;
+    }
+}
+
+@media (width < 40rem) {
+    .about__content {
+        --about-padding: 1.3125rem;
+    }
+}
+
+/* Desktop arrow cursor (resources/js/cursor.js): same size and look as the "+". */
+.has-arrow-cursor,
+.has-arrow-cursor * {
+    cursor: none;
+}
+
+.cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    pointer-events: none;
+}
+
+.cursor__circle {
+    display: grid;
+    place-items: center;
+    width: var(--toggle-size);
+    height: var(--toggle-size);
+    margin: calc(var(--toggle-size) / -2) 0 0 calc(var(--toggle-size) / -2);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px #fff;
+    background: rgb(255 255 255 / 0.25);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity 0.3s ease, scale 0.5s var(--ease-soft);
+}
+
+.cursor.is-visible .cursor__circle {
+    opacity: 1;
+    scale: 1;
+}
+
+.cursor.is-visible.is-pressed .cursor__circle {
+    scale: 0.88;
+}
+
+/* Same length and weight as the lines of the "+". */
+.cursor svg {
+    width: 1rem;
+    height: 1rem;
+    overflow: visible;
+    transition: rotate 0.5s var(--ease-soft);
+}
+
+.cursor.is-previous svg {
+    rotate: 180deg;
+}
+
+/* Focus styles for keyboard navigation */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .slide,
+    .slide picture,
+    [data-tone],
+    .about,
+    .about-toggle,
+    .about-toggle__icon,
+    .about-toggle__label,
+    header .logo,
+    .cursor,
+    .cursor__circle,
+    .cursor svg {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+.slideshow-nav {
+    z-index: 40;
+}
+
+.not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 1rem;
+    height: 100svh;
+    padding: 1.5rem;
+    color: #000;
+    font-size: 2.5rem;
+    line-height: 1;
+}
+
+.not-found a {
+    color: inherit;
+}
+
+@media (width < 57rem) {
+    .caption {
+        max-width: none;
+        line-height: 1.25;
+        right: var(--margin);
+    }
+
+    .slide[data-orientation="landscape"] img {
+        width: calc(100% - 2 * var(--margin));
+        height: auto;
+        object-fit: contain;
+    }
+
+    .slide[data-orientation="portrait"] img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+    }
+}
+
+@media (width < 40rem) {
+    .not-found {
+        font-size: 1.75rem;
+    }
+}

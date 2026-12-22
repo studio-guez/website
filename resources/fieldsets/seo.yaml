@@ -1,0 +1,27 @@
+title: SEO
+fields:
+  -
+    handle: meta_title
+    field:
+      type: text
+      display: 'Titre SEO'
+      instructions: 'Laisser vide pour utiliser le titre de la page suivi du nom du site.'
+      character_limit: 70
+  -
+    handle: meta_description
+    field:
+      type: textarea
+      display: 'Description SEO'
+      instructions: 'Laisser vide pour utiliser la description par défaut (Globals → Paramètres du site).'
+      character_limit: 160
+  -
+    handle: og_image
+    field:
+      type: assets
+      display: 'Image de partage'
+      instructions: 'Image affichée lors du partage sur les réseaux sociaux (recadrée en 1200×630). Laisser vide pour utiliser l’image par défaut.'
+      container: assets
+      max_files: 1
+      restrict: true
+      validate:
+        - 'mimes:jpg,jpeg,png,webp'

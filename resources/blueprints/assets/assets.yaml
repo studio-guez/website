@@ -1,0 +1,8 @@
+title: Média
+fields:
+  -
+    handle: alt
+    field:
+      type: text
+      display: 'Texte alternatif'
+      instructions: 'Description de l’image pour les lecteurs d’écran et le référencement.'

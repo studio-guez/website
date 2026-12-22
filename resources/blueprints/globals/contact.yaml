@@ -1,0 +1,73 @@
+title: Contact
+tabs:
+  main:
+    display: Principal
+    sections:
+      -
+        fields:
+          -
+            handle: email
+            field:
+              type: text
+              input_type: email
+              display: E-mail
+              validate:
+                - required
+                - email
+      -
+        display: 'Réseaux sociaux'
+        fields:
+          -
+            handle: socials
+            field:
+              type: grid
+              display: 'Réseaux sociaux'
+              mode: table
+              add_row: 'Ajouter un réseau'
+              reorderable: true
+              fields:
+                -
+                  handle: name
+                  field:
+                    type: text
+                    display: Nom
+                    instructions: 'Texte du lien, ex. « Instagram ».'
+                    validate:
+                      - required
+                -
+                  handle: url
+                  field:
+                    type: text
+                    input_type: url
+                    display: Lien
+                    instructions: 'Ex. « https://www.instagram.com/studioguez/ ».'
+                    validate:
+                      - required
+                      - 'url:http,https'
+      -
+        display: Adresse
+        fields:
+          -
+            handle: street
+            field:
+              type: text
+              display: Rue
+          -
+            handle: postal_code
+            field:
+              type: text
+              display: NPA
+              width: 25
+          -
+            handle: locality
+            field:
+              type: text
+              display: Localité
+              width: 50
+          -
+            handle: country
+            field:
+              type: text
+              display: 'Pays (code)'
+              instructions: 'Code ISO, ex. « CH ».'
+              width: 25

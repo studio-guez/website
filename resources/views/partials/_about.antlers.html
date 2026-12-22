@@ -1,0 +1,74 @@
+{{#
+    The À propos overlay. Always in the page (hidden unless html.is-about-open)
+    so resources/js/about.js can open it without loading /a-propos.
+#}}
+{{ about }}
+<section
+    id="a-propos"
+    class="about"
+    aria-labelledby="about-title"
+    data-url="{{ url }}"
+    data-title="{{ document_title | sanitize }}"
+    data-home-url="{{ home_url }}"
+    data-home-title="{{ home_title | sanitize }}"
+>
+    <div class="about__content">
+        <h2 id="about-title" class="sr-only" tabindex="-1">{{ title | sanitize }}</h2>
+
+        <div class="about__grid">
+            <section class="about__block about__block--contact" aria-labelledby="about-contact">
+                <h3 id="about-contact" class="about__label">contact</h3>
+                <p>
+                    {{ if contact:email }}<a href="mailto:{{ contact:email }}">{{ contact:email }}</a><br>{{ /if }}
+                    {{ contact:socials }}<a href="{{ url | sanitize }}" target="_blank" rel="noopener noreferrer">{{ name | sanitize }}</a>{{ unless last }}<br>{{ /unless }}{{ /contact:socials }}
+                </p>
+                {{ if contact:street || contact:locality }}
+                <address>
+                    {{ contact:street | sanitize }}<br>
+                    {{ contact:postal_code | sanitize }} {{ contact:locality | sanitize }}
+                </address>
+                {{ /if }}
+            </section>
+
+            {{ if team }}
+            <section class="about__block about__block--team" aria-labelledby="about-team">
+                <h3 id="about-team" class="about__label">équipe</h3>
+                <ul class="about__team">
+                    {{ team }}
+                    <li><strong>{{ name | sanitize }}</strong><br>{{ role | sanitize }}</li>
+                    {{ /team }}
+                </ul>
+            </section>
+            {{ /if }}
+
+            {{ if services }}
+            <section class="about__block about__block--services" aria-labelledby="about-services">
+                <h3 id="about-services" class="about__label">services</h3>
+                <ul>
+                    {{ services }}<li>{{ value | sanitize }}</li>{{ /services }}
+                </ul>
+            </section>
+            {{ /if }}
+
+            {{ if clients }}
+            <section class="about__block about__block--clients" aria-labelledby="about-clients">
+                <h3 id="about-clients" class="about__label">clients</h3>
+                <ul class="about__clients">
+                    {{ clients }}<li>{{ value | sanitize }}</li>{{ /clients }}
+                </ul>
+            </section>
+            {{ /if }}
+
+            <section class="about__block about__block--intro" aria-labelledby="about-intro">
+                <h3 id="about-intro" class="about__label">à propos</h3>
+                <div class="about__intro">{{ intro }}</div>
+            </section>
+        </div>
+
+        <div class="about__footer">
+            {{# Replaced by the animated logo in resources/js/site.js. #}}
+            <span class="about__logo" role="img" aria-label="Logo {{ settings:site_name | sanitize }}"></span>
+        </div>
+    </div>
+</section>
+{{ /about }}
