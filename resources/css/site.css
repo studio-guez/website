@@ -33,8 +33,6 @@ body {
     width: 20rem;
     height: auto;
     z-index: 20;
-    filter: brightness(0) invert(1);
-    mix-blend-mode: difference;
     transform: translate(-6%, -32%);
     will-change: transform;
 }
@@ -72,8 +70,6 @@ body {
     left: 1.5rem;
     text-align: left;
     font-size: 1.25rem;
-    color: #fff;
-    mix-blend-mode: difference;
     z-index: 20;
     line-height: 1;
     max-width: 50%;
@@ -107,24 +103,45 @@ footer a {
     right: 1.5rem;
     text-align: right;
     font-size: 2.5rem;
-    color: #fff;
     text-decoration: none;
-    mix-blend-mode: difference;
     z-index: 20;
     line-height: 1;
+}
+
+/*
+ * Elements drawn over the slides switch between white (dark image) and black
+ * (light image); resources/js/tone.js sets data-tone from the current slide.
+ */
+[data-tone] {
+    color: #fff;
+    transition: color 0.6s ease, filter 0.6s ease;
+}
+
+[data-tone="light"] {
+    color: #000;
+}
+
+/* The logo animation is drawn in black. */
+.logo[data-tone] {
+    filter: brightness(0) invert(1);
+}
+
+.logo[data-tone="light"] {
+    filter: brightness(0);
 }
 
 /* Focus styles for keyboard navigation */
 a:focus-visible,
 button:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid currentColor;
     outline-offset: 4px;
 }
 
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
     .slide,
-    .slide picture {
+    .slide picture,
+    [data-tone] {
         transition: none !important;
         animation: none !important;
     }
