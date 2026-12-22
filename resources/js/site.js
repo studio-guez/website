@@ -11,9 +11,7 @@ if (root) {
     });
 
     if (slideshow) {
-        root.addEventListener('slideshow:transition', (event) => {
-            logo?.spin(event.detail.duration * 0.75);
-        });
+        root.addEventListener('slideshow:transition', () => logo?.spin());
 
         bindControls(slideshow, {
             prevButton: document.querySelector('.prev-btn'),

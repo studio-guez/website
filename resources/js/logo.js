@@ -5,16 +5,27 @@ import logoUrl from '../images/studio-guez-logo.lottie?url';
 
 // dotlottie-wc inlines its renderer loader, which fetches the WASM from
 // jsDelivr unless told otherwise. It reads that URL as soon as a <dotlottie-wc>
-// is upgraded, so the element is only created after this call (see below).
+// is upgraded, so elements are only created after this call (see below).
 // The WASM comes from the dotlottie-web version dotlottie-wc pins.
 setWasmUrl(wasmUrl);
 
+/** Frame of the animation showing the brush "studio guez" logo. */
+export const BRUSH_FRAME = 8;
+
+/** Frame showing the geometric "studio GUEZ" logo. */
+export const GEOMETRIC_FRAME = 0;
+
+/** Duration (s) of one loop through every letterform. */
+const LOOP_DURATION = 0.7;
+
 /**
- * Turns the header logo placeholder into the animated <dotlottie-wc> logo.
+ * Turns a placeholder element into an animated <dotlottie-wc> logo that rests
+ * on one frame of the animation.
  *
- * @param {HTMLElement|null} placeholder element carrying the logo's attributes
+ * @param {HTMLElement|null} placeholder element carrying the logo's attributes (class, role, aria-label…)
+ * @param {{ frame?: number }} [options] frame shown at rest
  */
-export function createLogo(placeholder) {
+export function createLogo(placeholder, { frame = BRUSH_FRAME } = {}) {
     if (!placeholder) {
         return null;
     }
@@ -26,29 +37,69 @@ export function createLogo(placeholder) {
     el.setAttribute('src', logoUrl);
     placeholder.replaceWith(el);
 
+    let restFrame = frame;
+    let tween = null;
+
+    // The element creates its player as soon as it is connected; `load` is
+    // emitted by the player, not as a DOM event.
+    const ready = new Promise((resolve) => {
+        const lottie = el.dotLottie;
+        const onLoad = () => {
+            lottie.removeEventListener('load', onLoad);
+            lottie.setFrame(restFrame);
+            resolve();
+        };
+
+        if (lottie.isLoaded) {
+            onLoad();
+        } else {
+            lottie.addEventListener('load', onLoad);
+        }
+    });
+
     return {
+        element: el,
+
+        /** Resolves once the animation is loaded and showing its rest frame. */
+        ready,
+
         /**
-         * Plays two loops of the animation over `duration` seconds, easing out
-         * and landing one frame before where it started.
+         * Plays one loop through every letterform and lands back on the rest
+         * frame. Called mid-loop, it finishes the current loop instead.
          *
-         * @param {number} duration
+         * @param {number} [duration] seconds
          */
-        spin(duration) {
+        spin(duration = LOOP_DURATION) {
             const lottie = el.dotLottie;
-            if (!lottie) return;
+            if (!lottie?.isLoaded) return;
 
-            const totalFrames = lottie.totalFrames;
-            const frame = { value: lottie.currentFrame };
+            const total = lottie.totalFrames;
+            const current = { value: lottie.currentFrame };
+            let end = restFrame;
+            while (end <= current.value) {
+                end += total;
+            }
 
-            lottie.pause();
-            gsap.to(frame, {
-                value: frame.value + totalFrames * 2 - 2,
+            tween?.kill();
+            tween = gsap.to(current, {
+                value: end,
                 duration,
-                ease: 'cubic-bezier(0.1, 0.95, 0.8, 1)',
+                ease: 'power2.out',
                 onUpdate() {
-                    lottie.setFrame(frame.value % totalFrames);
+                    lottie.setFrame(current.value % total);
                 },
             });
+        },
+
+        /**
+         * Changes the frame shown at rest (e.g. per breakpoint).
+         *
+         * @param {number} value
+         */
+        rest(value) {
+            restFrame = value;
+            tween?.kill();
+            el.dotLottie?.setFrame(restFrame);
         },
     };
 }
