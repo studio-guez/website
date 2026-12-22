@@ -61,7 +61,7 @@ What lives where — keep it this way as the site grows:
 | Where | What | Handle |
 | --- | --- | --- |
 | **Globals** — facts used on every page | Site name, default SEO description and share image | `settings` (“Paramètres du site”) |
-| | E-mail, Instagram, postal address | `contact` |
+| | E-mail, social networks, postal address | `contact` |
 | **Pages** collection — one entry per URL | Home (`/`) | blueprint `home` |
 | | À propos (`/a-propos`): shown as an overlay over the slideshow, the "+" toggle is hidden while it is unpublished | blueprint `about` |
 | **Projects** collection — portfolio | Title, discipline, date, collaborators, gallery | blueprint `project` |

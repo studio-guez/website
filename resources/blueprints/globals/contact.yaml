@@ -14,19 +14,36 @@ tabs:
               validate:
                 - required
                 - email
+      -
+        display: 'Réseaux sociaux'
+        fields:
           -
-            handle: instagram_handle
+            handle: socials
             field:
-              type: text
-              display: 'Compte Instagram'
-              instructions: 'Ex. « @studioguez ».'
-              width: 50
-          -
-            handle: instagram_url
-            field:
-              type: link
-              display: 'Lien Instagram'
-              width: 50
+              type: grid
+              display: 'Réseaux sociaux'
+              mode: table
+              add_row: 'Ajouter un réseau'
+              reorderable: true
+              fields:
+                -
+                  handle: name
+                  field:
+                    type: text
+                    display: Nom
+                    instructions: 'Texte du lien, ex. « Instagram ».'
+                    validate:
+                      - required
+                -
+                  handle: url
+                  field:
+                    type: text
+                    input_type: url
+                    display: Lien
+                    instructions: 'Ex. « https://www.instagram.com/studioguez/ ».'
+                    validate:
+                      - required
+                      - 'url:http,https'
       -
         display: Adresse
         fields:

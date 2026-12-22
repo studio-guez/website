@@ -84,7 +84,7 @@ class Seo extends Tags
             'description' => $description,
             'image' => $image,
             'address' => count($address) > 1 ? $address : null,
-            'sameAs' => array_values(array_filter([$contact?->get('instagram_url')])) ?: null,
+            'sameAs' => array_values(array_filter(array_column($contact?->get('socials') ?? [], 'url'))) ?: null,
         ]);
 
         return json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_PRETTY_PRINT);

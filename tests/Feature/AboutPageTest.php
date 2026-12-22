@@ -16,8 +16,10 @@ class AboutPageTest extends TestCase
         $this->setGlobals('settings', ['site_name' => 'studio guez']);
         $this->setGlobals('contact', [
             'email' => 'hello@studio-guez.ch',
-            'instagram_handle' => '@studioguez',
-            'instagram_url' => 'https://www.instagram.com/studioguez/',
+            'socials' => [
+                ['name' => 'Instagram', 'url' => 'https://www.instagram.com/studioguez/'],
+                ['name' => 'LinkedIn', 'url' => 'https://www.linkedin.com/company/studio-guez/'],
+            ],
             'street' => 'Route de la Galaise 23A',
             'postal_code' => '1228',
             'locality' => 'Plan-les-Ouates',
@@ -46,7 +48,7 @@ class AboutPageTest extends TestCase
 
         $this->get('/')
             ->assertSee('<a href="mailto:hello@studio-guez.ch">hello@studio-guez.ch</a>', false)
-            ->assertSee('<a href="https://www.instagram.com/studioguez/">@studioguez</a> (Instagram)', false)
+            ->assertSee('<a href="https://www.instagram.com/studioguez/" target="_blank" rel="noopener noreferrer">Instagram</a><br><a href="https://www.linkedin.com/company/studio-guez/" target="_blank" rel="noopener noreferrer">LinkedIn</a>', false)
             ->assertSee('1228 Plan-les-Ouates')
             ->assertSee('<strong>studio guez</strong> est un studio de design graphique.', false)
             ->assertSee('<li><strong>Sonia Dominguez</strong><br>creative director</li>', false)

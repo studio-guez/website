@@ -20,7 +20,7 @@
                 <h3 id="about-contact" class="about__label">contact</h3>
                 <p>
                     {{ if contact:email }}<a href="mailto:{{ contact:email }}">{{ contact:email }}</a><br>{{ /if }}
-                    {{ if contact:instagram_url }}<a href="{{ contact:instagram_url }}">{{ contact:instagram_handle ?? 'Instagram' | sanitize }}</a> (Instagram){{ /if }}
+                    {{ contact:socials }}<a href="{{ url | sanitize }}" target="_blank" rel="noopener noreferrer">{{ name | sanitize }}</a>{{ unless last }}<br>{{ /unless }}{{ /contact:socials }}
                 </p>
                 {{ if contact:street || contact:locality }}
                 <address>
