@@ -1,3 +1,4 @@
+import { createAbout } from './about';
 import { bindControls } from './controls';
 import { BRUSH_FRAME, createLogo, GEOMETRIC_FRAME } from './logo';
 import { createSlideshow } from './slideshow';
@@ -44,16 +45,29 @@ if (root) {
             isActive: () => !isAboutOpen(),
         });
 
-        // Landing on /a-propos: the slideshow waits behind the overlay.
+        // The slideshow waits behind the overlay (including when landing on /a-propos).
         if (isAboutOpen()) {
             slideshow.pause();
         }
     }
-}
 
-// Big logo at the bottom of À propos: geometric on desktop, brush below
-// (as in the Figma). Keep the breakpoint in sync with resources/css/site.css.
-const compact = window.matchMedia('(max-width: 56.99rem)');
-const aboutFrame = () => (compact.matches ? BRUSH_FRAME : GEOMETRIC_FRAME);
-const aboutLogo = createLogo(document.querySelector('.about__logo'), { frame: aboutFrame() });
-compact.addEventListener('change', () => aboutLogo?.rest(aboutFrame()));
+    // Big logo at the bottom of À propos: geometric on desktop, brush below
+    // (as in the Figma). Keep the breakpoint in sync with resources/css/site.css.
+    const compact = window.matchMedia('(max-width: 56.99rem)');
+    const aboutFrame = () => (compact.matches ? BRUSH_FRAME : GEOMETRIC_FRAME);
+    const aboutLogo = createLogo(document.querySelector('.about__logo'), { frame: aboutFrame() });
+    compact.addEventListener('change', () => aboutLogo?.rest(aboutFrame()));
+
+    createAbout({
+        overlay: document.querySelector('.about'),
+        toggle: document.querySelector('.about-toggle'),
+        main: document.querySelector('main'),
+        onOpen() {
+            slideshow?.pause();
+            aboutLogo?.spin();
+        },
+        onClose() {
+            slideshow?.resume();
+        },
+    });
+}
