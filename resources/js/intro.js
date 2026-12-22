@@ -7,14 +7,11 @@ const DISPLAY_TIME = 2000;
 /** Longest wait for the logo animation to load before starting the clock. */
 const LOAD_WAIT = 1500;
 
-/** Must match the inline script in resources/views/partials/_site.antlers.html. */
-const STORAGE_KEY = 'sg:intro';
-
 /**
- * Arrival intro: the logo in black on white for two seconds, then it moves
- * into the header while the first photo appears. Whether it plays (once per
- * visit, never on /a-propos) is decided before the first paint by the inline
- * script that sets html.has-intro.
+ * Intro on every page load (/a-propos included): the logo in black on white
+ * for two seconds, then it moves into the header while the page appears.
+ * html.has-intro is set before the first paint by the inline script in
+ * resources/views/partials/_site.antlers.html (so never without JavaScript).
  *
  * Any click, tap or key press skips it.
  *
@@ -27,12 +24,6 @@ export function playIntro({ intro, headerLogo }) {
     if (!intro || !root.classList.contains('has-intro')) {
         intro?.remove();
         return Promise.resolve();
-    }
-
-    try {
-        sessionStorage.setItem(STORAGE_KEY, '1');
-    } catch {
-        // Storage disabled: the intro will just play again next time.
     }
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

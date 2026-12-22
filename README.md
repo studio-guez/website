@@ -95,10 +95,12 @@ The homepage slideshow is built from every image of every published project:
 
 ### Front end
 
-- **Intro:** on the first page of a visit, the logo shows in black on white
-  for two seconds, then moves into the header (`resources/js/intro.js`).
+- **Intro:** on every page load, the logo shows in black on white for two
+  seconds, then moves into the header (`resources/js/intro.js`); any click,
+  tap or key skips it.
 - **Slideshow:** autoplay every 5 s; click the left/right half, use the arrow
-  keys, or swipe (left = next). On desktop the pointer becomes an arrow
+  keys, or swipe (left = next). Manual changes are quicker than autoplay and
+  can be chained. On desktop the pointer becomes an arrow
   showing the direction (`cursor.js`).
 - **Logo:** plays one loop on every slide change and rests on the brush
   "studio guez" (`logo.js`, frame 8 of `resources/images/studio-guez-logo.lottie`).
