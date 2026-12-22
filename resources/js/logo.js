@@ -23,9 +23,11 @@ const LOOP_DURATION = 0.7;
  * on one frame of the animation.
  *
  * @param {HTMLElement|null} placeholder element carrying the logo's attributes (class, role, aria-label…)
- * @param {{ frame?: number }} [options] frame shown at rest
+ * @param {{ frame?: number, align?: [number, number] }} [options]
+ *   frame: shown at rest; align: where the artwork sits when the element is
+ *   not the animation's shape ([0, 1] = bottom left, default centred)
  */
-export function createLogo(placeholder, { frame = BRUSH_FRAME } = {}) {
+export function createLogo(placeholder, { frame = BRUSH_FRAME, align = [0.5, 0.5] } = {}) {
     if (!placeholder) {
         return null;
     }
@@ -35,6 +37,9 @@ export function createLogo(placeholder, { frame = BRUSH_FRAME } = {}) {
         el.setAttribute(name, value);
     }
     el.setAttribute('src', logoUrl);
+    // Through the element, not its player: the element re-applies its own
+    // layout to the player whenever it reconfigures it.
+    el.layout = { fit: 'contain', align };
     placeholder.replaceWith(el);
 
     let restFrame = frame;
