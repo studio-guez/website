@@ -15,7 +15,10 @@ const LOAD_WAIT = 1500;
  *
  * Any click, tap or key press skips it.
  *
- * @param {{ intro: HTMLElement|null, headerLogo: HTMLElement|null }} elements
+ * @param {{
+ *   intro: HTMLElement|null,
+ *   headerLogo: { element: HTMLElement, rest: (frame: number) => void }|null,
+ * }} elements headerLogo: the header logo (resources/js/logo.js) the intro hands over to
  * @returns {Promise<void>} resolves once the slideshow is uncovered
  */
 export function playIntro({ intro, headerLogo }) {
@@ -56,13 +59,19 @@ export function playIntro({ intro, headerLogo }) {
             .then(finish);
     });
 
-    /** Moves the logo onto the header logo while the white fades away. */
+    /**
+     * Moves the logo onto the header logo while the background fades away,
+     * then hands over without a gap: the header logo appears (same frame)
+     * right under the arrived logo, which only then fades out.
+     */
     function leave() {
         const timeline = gsap.timeline();
         const from = logo.element.getBoundingClientRect();
-        const to = headerLogo?.getBoundingClientRect();
+        const to = headerLogo?.element.getBoundingClientRect();
+        const flies = !reducedMotion && to?.width > 0;
+        const arrival = flies ? 1 : 0.2;
 
-        if (!reducedMotion && to?.width) {
+        if (flies) {
             timeline.to(logo.element, {
                 x: to.left - from.left,
                 y: to.top - from.top,
@@ -71,7 +80,6 @@ export function playIntro({ intro, headerLogo }) {
                 duration: 1,
                 ease: 'expo.inOut',
             }, 0);
-            timeline.to(logo.element, { opacity: 0, duration: 0.3 }, 0.75);
         }
 
         timeline.to(intro, {
@@ -80,9 +88,17 @@ export function playIntro({ intro, headerLogo }) {
             ease: 'power2.inOut',
         }, reducedMotion ? 0 : 0.2);
 
-        // Brings the header logo back (it crossfades with the moving one).
-        timeline.call(() => root.classList.remove('has-intro'), [], reducedMotion ? 0 : 0.75);
+        timeline.call(() => {
+            headerLogo?.rest(logo.frame);
+            // Shown right away (inline style beats .has-intro), under the arrived logo.
+            if (headerLogo) gsap.set(headerLogo.element, { opacity: 1 });
+        }, [], arrival);
+        timeline.to(logo.element, { opacity: 0, duration: 0.25, ease: 'none' }, arrival);
 
-        return timeline.then(() => intro.remove());
+        return timeline.then(() => {
+            root.classList.remove('has-intro');
+            intro.remove();
+            if (headerLogo) gsap.set(headerLogo.element, { clearProps: 'opacity' });
+        });
     }
 }

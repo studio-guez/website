@@ -82,7 +82,7 @@ if (root) {
         slideshow.pause();
         playIntro({
             intro: document.querySelector('.intro'),
-            headerLogo: logo?.element,
+            headerLogo: logo,
         }).then(() => {
             slideshow.resume();
             cursor?.refresh();
