@@ -10,10 +10,7 @@ import logoUrl from '../images/studio-guez-logo.lottie?url';
 setWasmUrl(wasmUrl);
 
 /** Frame of the animation showing the brush "studio guez" logo. */
-export const BRUSH_FRAME = 8;
-
-/** Frame showing the geometric "studio GUEZ" logo. */
-export const GEOMETRIC_FRAME = 0;
+const BRUSH_FRAME = 8;
 
 /** Duration (s) of one loop through every letterform. */
 const LOOP_DURATION = 0.7;
@@ -23,8 +20,8 @@ const LOOP_DURATION = 0.7;
  * on one frame of the animation.
  *
  * @param {HTMLElement|null} placeholder element carrying the logo's attributes (class, role, aria-label…)
- * @param {{ frame?: number, step?: number, align?: [number, number] }} [options]
- *   frame: shown at rest at first;
+ * @param {{ frame?: number|'random', step?: number, align?: [number, number] }} [options]
+ *   frame: shown at rest at first ('random': any, drawn once loaded);
  *   step: frames the rest frame moves on after every spin (0 = always the same);
  *   align: where the artwork sits when the element is not the animation's
  *   shape ([0, 1] = bottom left, default centred)
@@ -44,7 +41,7 @@ export function createLogo(placeholder, { frame = BRUSH_FRAME, step = 0, align =
     el.layout = { fit: 'contain', align };
     placeholder.replaceWith(el);
 
-    let restFrame = frame;
+    let restFrame = frame === 'random' ? 0 : frame;
     let tween = null;
 
     // The element creates its player as soon as it is connected; `load` is
@@ -53,6 +50,9 @@ export function createLogo(placeholder, { frame = BRUSH_FRAME, step = 0, align =
         const lottie = el.dotLottie;
         const onLoad = () => {
             lottie.removeEventListener('load', onLoad);
+            if (frame === 'random') {
+                restFrame = Math.floor(Math.random() * lottie.totalFrames);
+            }
             lottie.setFrame(restFrame);
             resolve();
         };
