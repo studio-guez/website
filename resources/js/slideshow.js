@@ -13,7 +13,7 @@ const MAX_QUEUE = 10;
  *
  * Input handling (click, keyboard, buttons) lives in controls.js. The engine
  * dispatches events on its root element so other modules can react:
- * - `slideshow:transition` { from, to, direction, duration } when a slide starts moving in;
+ * - `slideshow:transition` { from, to, direction, duration, slide } when a slide starts moving in;
  * - `slideshow:change` { index } once it is in place.
  *
  * @param {HTMLElement} root `.slideshow` element
@@ -57,6 +57,10 @@ export function createSlideshow(root, { caption = null, loadingBar = null } = {}
         autoAdvanceTimer = gsap.delayedCall(DISPLAY_DURATION, next);
     }
 
+    /**
+     * @param {number} targetIndex
+     * @param {1|-1} direction side the new slide enters from: 1 = right (next), -1 = left (previous)
+     */
     function enqueue(targetIndex, direction) {
         if (queue.length >= MAX_QUEUE) return;
         queue.push({ targetIndex, direction });
@@ -90,16 +94,17 @@ export function createSlideshow(root, { caption = null, loadingBar = null } = {}
         const fromPic = fromSlide.querySelector('picture');
         const toPic = toSlide.querySelector('picture');
 
-        // Clip the right edge when going next (direction -1), the left edge when going back.
-        const clipFrom = direction === -1 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
-        const clipTo = direction === -1 ? 'inset(0 0% 0 0)' : 'inset(0 0 0 0%)';
+        // The new slide is revealed from the edge it enters by: its leading
+        // side when coming from the right (next), its trailing side otherwise.
+        const clipFrom = direction === 1 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
+        const clipTo = direction === 1 ? 'inset(0 0 0 0%)' : 'inset(0 0% 0 0)';
 
         gsap.set(toSlide, { visibility: 'visible', zIndex: 2, xPercent: direction * 100, clipPath: clipFrom });
         gsap.set(toPic, { scale: ZOOM_START });
         gsap.set(fromPic, { scale: ZOOM_END });
 
         root.dispatchEvent(new CustomEvent('slideshow:transition', {
-            detail: { from: currentIndex, to: targetIndex, direction, duration: SLIDE_DURATION },
+            detail: { from: currentIndex, to: targetIndex, direction, duration: SLIDE_DURATION, slide: toSlide },
         }));
 
         const tl = gsap.timeline({
@@ -140,11 +145,11 @@ export function createSlideshow(root, { caption = null, loadingBar = null } = {}
     }
 
     function next() {
-        enqueue((currentIndex + 1) % total, -1);
+        enqueue((currentIndex + 1) % total, 1);
     }
 
     function prev() {
-        enqueue((currentIndex - 1 + total) % total, 1);
+        enqueue((currentIndex - 1 + total) % total, -1);
     }
 
     function pause() {
