@@ -3,6 +3,14 @@
     home page and by the À propos page (with the overlay open).
 #}}
 {{ section:head }}
+    {{# Arrival intro (resources/js/intro.js): decided before the first paint, once per visit. #}}
+    <script>
+        try {
+            if (!sessionStorage.getItem('sg:intro') && !document.documentElement.classList.contains('is-about-open')) {
+                document.documentElement.classList.add('has-intro');
+            }
+        } catch (e) {}
+    </script>
     {{ slideshow:first }}
         {{ if srcset_webp }}
         <link rel="preload" as="image" type="image/webp" imagesrcset="{{ srcset_webp | sanitize }}" imagesizes="{{ sizes }}" fetchpriority="high">
@@ -13,6 +21,10 @@
 {{ about }}
     {{ if open }}{{ section:html_class }}is-about-open{{ /section:html_class }}{{ /if }}
 {{ /about }}
+
+<div class="intro" aria-hidden="true">
+    <span class="intro__logo"></span>
+</div>
 
 {{ partial:header }}
 {{ partial:slideshow }}

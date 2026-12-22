@@ -1,5 +1,6 @@
 import { createAbout } from './about';
 import { bindControls } from './controls';
+import { playIntro } from './intro';
 import { BRUSH_FRAME, createLogo, GEOMETRIC_FRAME } from './logo';
 import { createSlideshow } from './slideshow';
 import { applyTone, measureTone } from './tone';
@@ -45,10 +46,15 @@ if (root) {
             isActive: () => !isAboutOpen(),
         });
 
-        // The slideshow waits behind the overlay (including when landing on /a-propos).
-        if (isAboutOpen()) {
-            slideshow.pause();
-        }
+        // The slideshow waits behind the overlay (including when landing on
+        // /a-propos) and behind the arrival intro.
+        slideshow.pause();
+        playIntro({
+            intro: document.querySelector('.intro'),
+            headerLogo: logo?.element,
+        }).then(() => {
+            if (!isAboutOpen()) slideshow.resume();
+        });
     }
 
     // Big logo at the bottom of À propos: geometric on desktop, brush below

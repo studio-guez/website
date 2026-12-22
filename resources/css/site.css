@@ -160,6 +160,43 @@ body {
     filter: brightness(0);
 }
 
+/* Arrival intro (resources/js/intro.js): black logo on white, then the slideshow. */
+.intro {
+    display: none;
+}
+
+.has-intro .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    /* Safety net if the script never runs: uncover the site anyway. */
+    animation: intro-timeout 0.4s ease 6s forwards;
+}
+
+@keyframes intro-timeout {
+    to {
+        visibility: hidden;
+        opacity: 0;
+    }
+}
+
+/* The artwork spans 86.3% of the animation's width. */
+.intro__logo {
+    display: block;
+    width: min(40rem, calc((100vw - 2 * var(--margin) - 2rem) / 0.863));
+}
+
+header .logo {
+    transition: filter 0.6s ease, opacity 0.3s ease;
+}
+
+.has-intro header .logo {
+    opacity: 0;
+}
+
 /* "+" in the top right corner: opens À propos, turns into "× à propos". */
 .about-toggle {
     position: absolute;
@@ -482,7 +519,8 @@ button:focus-visible {
     .about,
     .about-toggle,
     .about-toggle__icon,
-    .about-toggle__label {
+    .about-toggle__label,
+    header .logo {
         transition: none !important;
         animation: none !important;
     }
