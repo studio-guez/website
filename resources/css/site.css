@@ -101,18 +101,6 @@ body {
     object-fit: contain;
 }
 
-.loading-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 0.5rem;
-    height: 0%;
-    background: #fff;
-    z-index: 30;
-    mix-blend-mode: difference;
-    will-change: transform, height;
-}
-
 footer a {
     position: absolute;
     bottom: 1.5rem;
@@ -136,8 +124,7 @@ button:focus-visible {
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
     .slide,
-    .slide picture,
-    .loading-bar {
+    .slide picture {
         transition: none !important;
         animation: none !important;
     }

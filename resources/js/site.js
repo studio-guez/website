@@ -8,7 +8,6 @@ if (root) {
     const logo = createLogo(document.querySelector('header .logo'));
     const slideshow = createSlideshow(root, {
         caption: document.querySelector('.caption'),
-        loadingBar: document.querySelector('.loading-bar'),
     });
 
     if (slideshow) {

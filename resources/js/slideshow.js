@@ -17,9 +17,9 @@ const MAX_QUEUE = 10;
  * - `slideshow:change` { index } once it is in place.
  *
  * @param {HTMLElement} root `.slideshow` element
- * @param {{ caption?: HTMLElement|null, loadingBar?: HTMLElement|null }} [elements]
+ * @param {{ caption?: HTMLElement|null }} [elements]
  */
-export function createSlideshow(root, { caption = null, loadingBar = null } = {}) {
+export function createSlideshow(root, { caption = null } = {}) {
     const slides = [...root.querySelectorAll('.slide')];
     const total = slides.length;
 
@@ -38,12 +38,6 @@ export function createSlideshow(root, { caption = null, loadingBar = null } = {}
         if (caption) {
             caption.textContent = slide.querySelector('figcaption')?.textContent ?? '';
         }
-    }
-
-    function startLoadingBar() {
-        if (!loadingBar) return;
-        gsap.set(loadingBar, { height: '0%', y: 0 });
-        gsap.to(loadingBar, { height: '100%', duration: DISPLAY_DURATION, ease: 'none' });
     }
 
     function cancelAutoAdvance() {
@@ -78,7 +72,6 @@ export function createSlideshow(root, { caption = null, loadingBar = null } = {}
         }
 
         isAnimating = true;
-        if (loadingBar) gsap.killTweensOf(loadingBar);
 
         // Reset every slide: only the current one stays visible.
         slides.forEach((slide, i) => {
@@ -122,16 +115,10 @@ export function createSlideshow(root, { caption = null, loadingBar = null } = {}
                 if (queue.length > 0) {
                     processQueue();
                 } else {
-                    startLoadingBar();
                     scheduleAutoAdvance();
                 }
             },
         });
-
-        if (loadingBar) {
-            tl.to(loadingBar, { y: '100vh', duration: SLIDE_DURATION * 0.8, ease: 'power2.out' }, 0);
-            tl.set(loadingBar, { height: '0%', y: 0 }, SLIDE_DURATION * 0.8);
-        }
 
         // New slide slides in with zoom out + clip-path reveal.
         tl.to(toSlide, { xPercent: 0, clipPath: clipTo, duration: SLIDE_DURATION, ease: 'expo.out' }, 0);
@@ -155,12 +142,10 @@ export function createSlideshow(root, { caption = null, loadingBar = null } = {}
     function pause() {
         isPaused = true;
         cancelAutoAdvance();
-        if (loadingBar) gsap.getTweensOf(loadingBar).forEach((tween) => tween.pause());
     }
 
     function resume() {
         isPaused = false;
-        if (loadingBar) gsap.getTweensOf(loadingBar).forEach((tween) => tween.resume());
         if (!isAnimating) scheduleAutoAdvance();
     }
 
@@ -189,7 +174,6 @@ export function createSlideshow(root, { caption = null, loadingBar = null } = {}
     });
 
     showCaption(slides[0]);
-    startLoadingBar();
     scheduleAutoAdvance();
 
     if (document.readyState === 'complete') {
