@@ -32,7 +32,7 @@ class AboutPageTest extends TestCase
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('<html lang="fr" class="">', $html);
+        $this->assertDoesNotMatchRegularExpression('/<html[^>]*class="[^"]*is-about-open/', $html);
         $this->assertStringContainsString('<a class="about-toggle" href="/a-propos" aria-controls="a-propos" aria-expanded="false"', $html);
         $this->assertStringContainsString('<main >', $html);
         $this->assertStringContainsString('id="a-propos"', $html);
@@ -60,7 +60,7 @@ class AboutPageTest extends TestCase
 
         $this->get('/a-propos')
             ->assertOk()
-            ->assertSee('<html lang="fr" class="is-about-open">', false)
+            ->assertSee('<html lang="fr" class="is-about-open ', false)
             ->assertSee('<title>À propos — studio guez</title>', false)
             ->assertSee('<link rel="canonical" href="http://localhost/a-propos">', false)
             ->assertSee('<a class="about-toggle" href="/" aria-controls="a-propos" aria-expanded="true"', false)

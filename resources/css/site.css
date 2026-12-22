@@ -197,6 +197,33 @@ body {
 
 .intro__logo {
     width: min(36rem, calc(100vw - 2 * var(--margin) - 2rem));
+    transition: filter 0.4s ease;
+}
+
+/*
+ * White on black when the header logo will be white over the first image
+ * (classes from App\Slideshow\LogoTone, corrected by resources/js/intro.js),
+ * so the logo keeps its colour when it lands in the header. Never on
+ * /a-propos, where the header logo is black over the overlay.
+ */
+@media (width >= 57rem) {
+    .intro-dark-wide:not(.is-about-open) .intro {
+        background: #000;
+    }
+
+    .intro-dark-wide:not(.is-about-open) .intro__logo {
+        filter: brightness(0) invert(1);
+    }
+}
+
+@media (width < 57rem) {
+    .intro-dark-narrow:not(.is-about-open) .intro {
+        background: #000;
+    }
+
+    .intro-dark-narrow:not(.is-about-open) .intro__logo {
+        filter: brightness(0) invert(1);
+    }
 }
 
 header .logo {

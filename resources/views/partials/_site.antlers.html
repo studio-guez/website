@@ -12,9 +12,8 @@
     {{ /slideshow:first }}
 {{ /section:head }}
 
-{{ about }}
-    {{ if open }}{{ section:html_class }}is-about-open{{ /section:html_class }}{{ /if }}
-{{ /about }}
+{{# Overlay state, and the intro's colours over the first image (App\Slideshow\LogoTone). #}}
+{{ section:html_class }}{{ about }}{{ if open }}is-about-open {{ /if }}{{ /about }}{{ slideshow:first }}{{ intro_classes }}{{ /slideshow:first }}{{ /section:html_class }}
 
 <div class="intro" aria-hidden="true">
     <span class="intro__logo"></span>

@@ -41,7 +41,7 @@ class Slides
     /** @var list<array<string, mixed>>|null */
     private ?array $slides = null;
 
-    public function __construct(private SlideOrder $order) {}
+    public function __construct(private SlideOrder $order, private LogoTone $logoTone) {}
 
     /**
      * @return list<array<string, mixed>>
@@ -76,18 +76,33 @@ class Slides
         $groups = $this->projects()
             ->mapWithKeys(fn (Entry $project) => [
                 $project->id() => $this->images($project)
-                    ->map(fn (Asset $image) => $this->slide($project, $image))
+                    ->map(fn (Asset $image) => ['image' => $image, 'slide' => $this->slide($project, $image)])
                     ->values()
                     ->all(),
             ])
             ->all();
 
         return collect($this->order->arrange($groups))
-            ->map(fn (array $slide, int $position) => $slide + [
+            ->map(fn (array $item, int $position) => $item['slide'] + [
                 'eager' => $position < self::EAGER_SLIDES,
                 'priority' => $position === 0,
+                // Only the first image is seen behind the intro.
+                'intro_classes' => $position === 0 ? $this->introClasses($item['image']) : '',
             ])
             ->all();
+    }
+
+    /**
+     * html classes giving the intro the colours the header logo will have over
+     * this image: `intro-dark-wide` / `intro-dark-narrow` when it will be white.
+     */
+    private function introClasses(Asset $image): string
+    {
+        return collect($this->logoTone->for($image))
+            ->filter(fn (string $tone) => $tone === 'dark')
+            ->keys()
+            ->map(fn (string $layout) => "intro-dark-{$layout}")
+            ->implode(' ');
     }
 
     /**

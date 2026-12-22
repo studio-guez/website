@@ -59,7 +59,9 @@ if (root) {
     });
 
     if (slideshow) {
-        updateTone(slides[slideshow.index]);
+        // What lies under the header logo on the first slide (the intro matches it).
+        const firstTone = updateTone(slides[slideshow.index])
+            .then(() => (isAboutOpen() ? 'light' : logo?.element.dataset.tone ?? null));
 
         root.addEventListener('slideshow:transition', (event) => {
             logo?.spin();
@@ -83,6 +85,7 @@ if (root) {
         playIntro({
             intro: document.querySelector('.intro'),
             headerLogo: logo,
+            tone: firstTone,
         }).then(() => {
             slideshow.resume();
             cursor?.refresh();
