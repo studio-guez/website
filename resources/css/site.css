@@ -23,9 +23,12 @@
  */
 :root {
     --margin: 2.8125rem;
-    --logo-top: 3rem;
-    /* The logo artwork covers 86.3% of the animation's width (285px here). */
-    --logo-width: 20.625rem;
+    /*
+     * The brush logo (frame 8 of the animation) covers 97.2% of its width and
+     * starts 13.2% below its top edge: 285px wide, 48px from the top here.
+     */
+    --logo-top: 2.375rem;
+    --logo-width: 18.3125rem;
     --caption-size: 1.375rem;
     --caption-bottom: 2.25rem;
     /* Space kept above and below portrait images on desktop. */
@@ -38,8 +41,8 @@
 @media (width < 57rem) {
     :root {
         --margin: 1.5rem;
-        --logo-top: 2rem;
-        --logo-width: 15rem;
+        --logo-top: 1.5rem;
+        --logo-width: 13.25rem;
         --caption-size: 1.25rem;
         --caption-bottom: 1.5rem;
         --toggle-top: 1.5rem;
@@ -49,8 +52,8 @@
 @media (width < 40rem) {
     :root {
         --margin: 0.6875rem;
-        --logo-top: 1.75rem;
-        --logo-width: 10.8rem;
+        --logo-top: 1.4375rem;
+        --logo-width: 9.5625rem;
         --caption-size: 1rem;
         --caption-bottom: 1.375rem;
         --toggle-top: 1.375rem;
@@ -66,16 +69,25 @@ body {
     margin: 0;
 }
 
+/*
+ * Every logo is the same animation, cropped to the artwork of all its frames
+ * (1694 × 432). line-height: 0 keeps its inline canvas from adding a gap.
+ */
+.logo,
+.intro__logo,
+.about__logo {
+    display: block;
+    height: auto;
+    aspect-ratio: 1694 / 432;
+    line-height: 0;
+}
+
 .logo {
     position: absolute;
     top: var(--logo-top);
     left: var(--margin);
     width: var(--logo-width);
-    height: auto;
     z-index: 40;
-    /* Align the artwork, not the animation's padded canvas, with the margins. */
-    transform: translate(-6.4%, -34.4%);
-    will-change: transform;
 }
 
 .slideshow {
@@ -183,10 +195,8 @@ body {
     }
 }
 
-/* The artwork spans 86.3% of the animation's width. */
 .intro__logo {
-    display: block;
-    width: min(40rem, calc((100vw - 2 * var(--margin) - 2rem) / 0.863));
+    width: min(36rem, calc(100vw - 2 * var(--margin) - 2rem));
 }
 
 header .logo {
@@ -421,15 +431,8 @@ header .logo {
     padding-top: 4rem;
 }
 
-/*
- * Big logo: the artwork spans the content width, without the animation's
- * padding (frame 0: 85.3% wide, 35.6% of the height above it, 35.4% below).
- * Vertical margins are in % of the width: inset × 0.506 (height/width) / art width.
- */
 .about__logo {
-    display: block;
-    width: calc(100% / 0.853);
-    margin: -21.1% 0 -21% calc(-0.064 * 100% / 0.853);
+    width: 100%;
 }
 
 @media (width < 57rem) {
@@ -491,11 +494,6 @@ header .logo {
         background: rgb(255 255 255 / 0.9);
     }
 
-    /* Brush logo (frame 8): 86.3% wide, 34.4% above and 31.2% below it. */
-    .about__logo {
-        width: calc(100% / 0.863);
-        margin: -20.2% 0 -18.3% calc(-0.064 * 100% / 0.863);
-    }
 }
 
 @media (width < 40rem) {
