@@ -46,13 +46,13 @@ if (root) {
         overlay: document.querySelector('.about'),
         toggle: document.querySelector('.about-toggle'),
         main: document.querySelector('main'),
+        // The slideshow keeps playing behind the overlay; only its controls
+        // stop responding while it is open.
         onOpen() {
-            slideshow?.pause();
             aboutLogo?.spin();
             cursor?.refresh();
         },
         onClose() {
-            slideshow?.resume();
             cursor?.refresh();
         },
     });
@@ -77,14 +77,13 @@ if (root) {
             isActive: navigates,
         });
 
-        // The slideshow waits behind the overlay (including when landing on
-        // /a-propos) and behind the arrival intro.
+        // Autoplay starts once the intro is over.
         slideshow.pause();
         playIntro({
             intro: document.querySelector('.intro'),
             headerLogo: logo?.element,
         }).then(() => {
-            if (!isAboutOpen()) slideshow.resume();
+            slideshow.resume();
             cursor?.refresh();
         });
     }
