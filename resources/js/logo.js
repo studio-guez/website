@@ -43,8 +43,11 @@ export function createLogo(placeholder, { frame = BRUSH_FRAME, step = 0, align =
     }
     el.setAttribute('src', logoUrl);
     // Through the element, not its player: the element re-applies its own
-    // layout to the player whenever it reconfigures it.
+    // configuration to the player whenever it reconfigures it.
     el.layout = { fit: 'contain', align };
+    // Redraw the canvas at its new size when the element is resized; otherwise
+    // the bitmap drawn at load time gets stretched out of proportion.
+    el.renderConfig = { autoResize: true };
     placeholder.replaceWith(el);
 
     let restFrame = frame === 'random' ? 0 : frame;
