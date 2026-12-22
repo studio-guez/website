@@ -486,7 +486,7 @@ header .logo {
     margin-top: clamp(0.5rem, 2vh, 1.5rem);
 }
 
-/* Drawn "contain", aligned bottom left (resources/js/site.js). */
+/* Drawn "contain", centred at the bottom of its space (resources/js/site.js). */
 .about__logo {
     flex: 1 1 0;
     width: 100%;

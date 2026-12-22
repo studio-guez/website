@@ -40,7 +40,7 @@ if (root) {
     // (as in the Figma). Keep the breakpoint in sync with resources/css/site.css.
     const compact = window.matchMedia('(max-width: 56.99rem)');
     const aboutFrame = () => (compact.matches ? BRUSH_FRAME : GEOMETRIC_FRAME);
-    const aboutLogo = createLogo(document.querySelector('.about__logo'), { frame: aboutFrame(), align: [0, 1] });
+    const aboutLogo = createLogo(document.querySelector('.about__logo'), { frame: aboutFrame(), align: [0.5, 1] });
     compact.addEventListener('change', () => aboutLogo?.rest(aboutFrame()));
 
     createAbout({
