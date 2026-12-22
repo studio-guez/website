@@ -57,7 +57,7 @@ class HomeSlideshowTest extends TestCase
         preg_match_all('/ (\d+)w/', html_entity_decode($webp[1]), $widths);
 
         $this->assertSame(['640', '828', '1000'], $widths[1]);
-        $this->assertStringContainsString('sizes="calc(100vh * 0.6667)"', $html);
+        $this->assertStringContainsString('sizes="(max-width: 56.99rem) calc(100vh * 0.6667), calc((100vh - 11.625rem) * 0.6667)"', $html);
     }
 
     public function test_the_first_slides_load_eagerly_and_the_others_are_deferred(): void

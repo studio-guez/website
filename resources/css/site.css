@@ -17,6 +17,41 @@
     font-display: block;
 }
 
+/*
+ * Layout measured on the Figma (desktop 1728px, mobile 393px wide).
+ * Keep in sync with the `sizes` built in app/Slideshow/Slides.php.
+ */
+:root {
+    --margin: 2.8125rem;
+    --logo-top: 3rem;
+    /* The logo artwork covers 86.3% of the animation's width (285px here). */
+    --logo-width: 20.625rem;
+    --caption-size: 1.375rem;
+    --caption-bottom: 2.25rem;
+    /* Space kept above and below portrait images on desktop. */
+    --portrait-inset: 5.8125rem;
+}
+
+@media (width < 57rem) {
+    :root {
+        --margin: 1.5rem;
+        --logo-top: 2rem;
+        --logo-width: 15rem;
+        --caption-size: 1.25rem;
+        --caption-bottom: 4.5rem;
+    }
+}
+
+@media (width < 40rem) {
+    :root {
+        --margin: 0.6875rem;
+        --logo-top: 1.75rem;
+        --logo-width: 10.8rem;
+        --caption-size: 1rem;
+        --caption-bottom: 3.75rem;
+    }
+}
+
 body {
     font-family: 'SeasonSans', system-ui, -apple-system, sans-serif;
     height: 100svh;
@@ -28,12 +63,13 @@ body {
 
 .logo {
     position: absolute;
-    top: 1.5rem;
-    left: 1.5rem;
-    width: 20rem;
+    top: var(--logo-top);
+    left: var(--margin);
+    width: var(--logo-width);
     height: auto;
     z-index: 20;
-    transform: translate(-6%, -32%);
+    /* Align the artwork, not the animation's padded canvas, with the margins. */
+    transform: translate(-6.4%, -34.4%);
     will-change: transform;
 }
 
@@ -66,10 +102,10 @@ body {
 
 .caption {
     position: absolute;
-    bottom: 1.5rem;
-    left: 1.5rem;
+    bottom: var(--caption-bottom);
+    left: var(--margin);
     text-align: left;
-    font-size: 1.25rem;
+    font-size: var(--caption-size);
     z-index: 20;
     line-height: 1;
     max-width: 50%;
@@ -92,15 +128,15 @@ body {
 }
 
 .slide[data-orientation="portrait"] img {
-    height: 100%;
+    height: calc(100% - 2 * var(--portrait-inset));
     width: auto;
     object-fit: contain;
 }
 
 footer a {
     position: absolute;
-    bottom: 1.5rem;
-    right: 1.5rem;
+    bottom: calc(var(--caption-bottom) - 0.25rem);
+    right: var(--margin);
     text-align: right;
     font-size: 2.5rem;
     text-decoration: none;
@@ -168,14 +204,10 @@ button:focus-visible {
     color: inherit;
 }
 
-/* Keep in sync with the `sizes` breakpoint in app/Slideshow/Slides.php. */
 @media (width < 57rem) {
-    .logo {
-        width: 15rem;
-    }
-
     footer a {
-        left: 1.5rem;
+        bottom: 1.5rem;
+        left: var(--margin);
         right: auto;
         text-align: left;
     }
@@ -183,12 +215,11 @@ button:focus-visible {
     .caption {
         max-width: none;
         line-height: 1.25;
-        bottom: 4.5rem;
-        right: 1.5rem;
+        right: var(--margin);
     }
 
     .slide[data-orientation="landscape"] img {
-        width: calc(100% - 3rem);
+        width: calc(100% - 2 * var(--margin));
         height: auto;
         object-fit: contain;
     }
@@ -203,15 +234,6 @@ button:focus-visible {
 @media (width < 40rem) {
     footer a {
         font-size: 1.75rem;
-    }
-
-    .logo {
-        width: 12.5rem;
-    }
-
-    .caption {
-        font-size: 1rem;
-        bottom: 3.75rem;
     }
 
     .not-found {
