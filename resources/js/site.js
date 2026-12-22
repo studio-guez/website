@@ -11,7 +11,8 @@ const isAboutOpen = () => document.documentElement.classList.contains('is-about-
 const isIntroPlaying = () => document.documentElement.classList.contains('has-intro');
 
 if (root) {
-    const logo = createLogo(document.querySelector('header .logo'));
+    // Starts on the brush logo, then stops one letterform further at every slide.
+    const logo = createLogo(document.querySelector('header .logo'), { step: 1 });
     const slideshow = createSlideshow(root, {
         caption: document.querySelector('.caption'),
     });

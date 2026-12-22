@@ -102,8 +102,9 @@ The homepage slideshow is built from every image of every published project:
   keys, or swipe (left = next). Manual changes are quicker than autoplay and
   can be chained. On desktop the pointer becomes an arrow
   showing the direction (`cursor.js`).
-- **Logo:** plays one loop on every slide change and rests on the brush
-  "studio guez" (`logo.js`, frame 8 of `resources/images/studio-guez-logo.lottie`).
+- **Logo:** starts on the brush "studio guez" (`logo.js`, frame 8 of
+  `resources/images/studio-guez-logo.lottie`); every slide change plays one
+  loop and stops one letterform further.
 - **Colours:** logo, caption, "+" and cursor turn white over dark images and
   black over light ones, measured from the image beneath them (`tone.js`).
 - **À propos:** the "+" opens the overlay in place and switches the address
