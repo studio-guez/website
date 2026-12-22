@@ -2,6 +2,7 @@
 
 namespace App\Tags;
 
+use App\Seo\Title;
 use App\Slideshow\Slides;
 use Statamic\Contracts\Assets\Asset;
 use Statamic\Contracts\Globals\Variables;
@@ -36,7 +37,13 @@ class Seo extends Tags
         $imageUrl = $image ? URL::makeAbsolute(Image::manipulate($image, ['p' => 'og'])) : null;
 
         return [
-            'title' => $this->title($siteName),
+            'title' => Title::for(
+                $this->context->value('meta_title'),
+                $this->context->value('title'),
+                $siteName,
+                // The entry at "/" (sturdier than the cascade's request-based is_homepage).
+                $this->context->value('uri') === '/',
+            ),
             'description' => $description,
             'canonical' => $this->context->value('permalink') ?: url()->current(),
             'site_name' => $siteName,
@@ -48,21 +55,6 @@ class Seo extends Tags
             'noindex' => ! app()->environment('production'),
             'json_ld' => $this->jsonLd($siteName, $settings?->get('meta_description'), $imageUrl, $contact),
         ];
-    }
-
-    private function title(string $siteName): string
-    {
-        if ($title = $this->context->value('meta_title')) {
-            return $title;
-        }
-
-        $pageTitle = $this->context->value('title');
-
-        if ($this->context->bool('is_homepage') || ! $pageTitle) {
-            return $siteName;
-        }
-
-        return "{$pageTitle} — {$siteName}";
     }
 
     private function shareImage(?Variables $settings): ?Asset

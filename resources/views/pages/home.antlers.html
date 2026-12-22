@@ -1,11 +1,1 @@
-{{ section:head }}
-    {{ slideshow:first }}
-        {{ if srcset_webp }}
-        <link rel="preload" as="image" type="image/webp" imagesrcset="{{ srcset_webp | sanitize }}" imagesizes="{{ sizes }}" fetchpriority="high">
-        {{ /if }}
-    {{ /slideshow:first }}
-{{ /section:head }}
-
-{{ partial:header }}
-{{ partial:slideshow }}
-{{ partial:footer }}
+{{ partial:site }}

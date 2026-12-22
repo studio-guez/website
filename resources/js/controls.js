@@ -5,12 +5,13 @@ const SWIPE_DISTANCE = 50;
  * Pointer, touch, keyboard and button navigation for the slideshow.
  *
  * @param {{ next: () => void, prev: () => void }} slideshow
- * @param {{ prevButton?: HTMLElement|null, nextButton?: HTMLElement|null }} [elements]
+ * @param {{ prevButton?: HTMLElement|null, nextButton?: HTMLElement|null, isActive?: () => boolean }} [options]
+ *   isActive: whether the slideshow currently responds (e.g. not behind the À propos overlay)
  */
-export function bindControls(slideshow, { prevButton = null, nextButton = null } = {}) {
+export function bindControls(slideshow, { prevButton = null, nextButton = null, isActive = () => true } = {}) {
     // Click anywhere: left half = previous, right half = next.
     document.addEventListener('click', (event) => {
-        if (event.target.closest('a, button')) return;
+        if (!isActive() || event.target.closest('a, button')) return;
 
         if (event.clientX < window.innerWidth / 2) {
             slideshow.prev();
@@ -23,7 +24,7 @@ export function bindControls(slideshow, { prevButton = null, nextButton = null }
     let touchStart = null;
 
     document.addEventListener('touchstart', (event) => {
-        touchStart = event.touches.length === 1
+        touchStart = isActive() && event.touches.length === 1
             ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
             : null;
     }, { passive: true });
@@ -50,6 +51,8 @@ export function bindControls(slideshow, { prevButton = null, nextButton = null }
     }, { passive: false });
 
     document.addEventListener('keydown', (event) => {
+        if (!isActive()) return;
+
         if (event.key === 'ArrowLeft') {
             slideshow.prev();
         } else if (event.key === 'ArrowRight') {

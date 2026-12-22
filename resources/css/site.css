@@ -30,6 +30,9 @@
     --caption-bottom: 2.25rem;
     /* Space kept above and below portrait images on desktop. */
     --portrait-inset: 5.8125rem;
+    --toggle-top: 2.4375rem;
+    --toggle-size: 2.75rem;
+    --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (width < 57rem) {
@@ -38,7 +41,8 @@
         --logo-top: 2rem;
         --logo-width: 15rem;
         --caption-size: 1.25rem;
-        --caption-bottom: 4.5rem;
+        --caption-bottom: 1.5rem;
+        --toggle-top: 1.5rem;
     }
 }
 
@@ -48,7 +52,8 @@
         --logo-top: 1.75rem;
         --logo-width: 10.8rem;
         --caption-size: 1rem;
-        --caption-bottom: 3.75rem;
+        --caption-bottom: 1.375rem;
+        --toggle-top: 1.375rem;
     }
 }
 
@@ -67,7 +72,7 @@ body {
     left: var(--margin);
     width: var(--logo-width);
     height: auto;
-    z-index: 20;
+    z-index: 40;
     /* Align the artwork, not the animation's padded canvas, with the margins. */
     transform: translate(-6.4%, -34.4%);
     will-change: transform;
@@ -133,17 +138,6 @@ body {
     object-fit: contain;
 }
 
-footer a {
-    position: absolute;
-    bottom: calc(var(--caption-bottom) - 0.25rem);
-    right: var(--margin);
-    text-align: right;
-    font-size: 2.5rem;
-    text-decoration: none;
-    z-index: 20;
-    line-height: 1;
-}
-
 /*
  * Elements drawn over the slides switch between white (dark image) and black
  * (light image); resources/js/tone.js sets data-tone from the current slide.
@@ -166,6 +160,308 @@ footer a {
     filter: brightness(0);
 }
 
+/* "+" in the top right corner: opens À propos, turns into "× à propos". */
+.about-toggle {
+    position: absolute;
+    top: var(--toggle-top);
+    right: var(--margin);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    height: var(--toggle-size);
+    border-radius: calc(var(--toggle-size) / 2);
+    background: rgb(255 255 255 / 0.25);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    text-decoration: none;
+    transition: color 0.6s ease, background-color 0.6s var(--ease-soft), padding 0.6s var(--ease-soft);
+}
+
+.about-toggle:hover {
+    background: rgb(255 255 255 / 0.4);
+}
+
+.about-toggle__icon {
+    position: relative;
+    flex: none;
+    width: var(--toggle-size);
+    height: var(--toggle-size);
+    transition: transform 0.8s var(--ease-soft);
+}
+
+.about-toggle__icon::before,
+.about-toggle__icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1rem;
+    height: 1.5px;
+    background: currentColor;
+    translate: -50% -50%;
+}
+
+.about-toggle__icon::after {
+    rotate: 90deg;
+}
+
+.about-toggle:hover .about-toggle__icon {
+    transform: rotate(90deg);
+}
+
+.about-toggle__close,
+.about-toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.about-toggle__close {
+    display: none;
+}
+
+.is-about-open .about-toggle {
+    padding-right: 1.25rem;
+    background: rgb(0 0 0 / 0.06);
+}
+
+.is-about-open .about-toggle__icon,
+.is-about-open .about-toggle:hover .about-toggle__icon {
+    transform: rotate(45deg);
+}
+
+.is-about-open .about-toggle__close {
+    display: inline;
+}
+
+.is-about-open .about-toggle__label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-size: 1.25rem;
+    text-transform: lowercase;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+}
+
+/* Header elements are black over the overlay, whatever the image behind. */
+.is-about-open [data-tone] {
+    color: #000;
+}
+
+.is-about-open .logo[data-tone] {
+    filter: brightness(0);
+}
+
+/* The caption would show through the overlay's text. */
+.caption {
+    transition: color 0.6s ease, opacity 0.5s ease;
+}
+
+.is-about-open .caption {
+    opacity: 0;
+}
+
+/* À propos overlay */
+.about {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgb(255 255 255 / 0.82);
+    color: #000;
+    font-size: 1rem;
+    line-height: 1.25;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
+.is-about-open .about {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+}
+
+.about a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+}
+
+.about p,
+.about ul,
+.about address {
+    margin: 0;
+    font-style: normal;
+}
+
+.about ul {
+    padding: 0;
+    list-style: none;
+}
+
+.about__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 9.375rem var(--margin) var(--margin);
+    box-sizing: border-box;
+}
+
+.about__grid {
+    display: grid;
+    grid-template-columns: 2.9fr 4.8fr 3.3fr 4fr;
+    column-gap: var(--margin);
+    row-gap: 5.5rem;
+}
+
+.about__label {
+    margin: 0 0 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.about address {
+    margin-top: 1.25rem;
+}
+
+.about__team,
+.about__clients {
+    columns: 2;
+    column-gap: 1.5rem;
+}
+
+.about__team {
+    max-width: 25rem;
+}
+
+.about__clients {
+    max-width: 21rem;
+}
+
+.about__team li {
+    margin-bottom: 0.625rem;
+    break-inside: avoid;
+}
+
+/* The intro paragraphs sit on the two halves of the grid above. */
+.about__block--intro,
+.about__intro {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+}
+
+.about__block--intro .about__label {
+    grid-column: 1 / -1;
+}
+
+.about__intro {
+    font-size: clamp(1.25rem, 1.75vw, 1.875rem);
+    line-height: 1.23;
+    row-gap: 1em;
+}
+
+.about__intro p {
+    grid-column: span 2;
+}
+
+.about__footer {
+    margin-top: auto;
+    padding-top: 4rem;
+}
+
+/*
+ * Big logo: the artwork spans the content width, without the animation's
+ * padding (frame 0: 85.3% wide, 35.6% of the height above it, 35.4% below).
+ * Vertical margins are in % of the width: inset × 0.506 (height/width) / art width.
+ */
+.about__logo {
+    display: block;
+    width: calc(100% / 0.853);
+    margin: -21.1% 0 -21% calc(-0.064 * 100% / 0.853);
+}
+
+@media (width < 57rem) {
+    .about__content {
+        padding-top: 7rem;
+    }
+
+    .about__grid {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1rem;
+        row-gap: 3.5rem;
+    }
+
+    .about__block--contact,
+    .about__block--team {
+        grid-column: 1 / -1;
+    }
+
+    .about__block--contact {
+        order: 1;
+    }
+
+    .about__block--intro {
+        order: 2;
+    }
+
+    .about__block--team {
+        order: 3;
+    }
+
+    .about__block--services {
+        order: 4;
+    }
+
+    .about__block--clients {
+        order: 5;
+    }
+
+    .about__clients {
+        columns: 1;
+    }
+
+    .about__intro {
+        font-size: 1.1875rem;
+    }
+
+    .about__intro p {
+        grid-column: 1 / -1;
+    }
+
+    /* Header bar over the scrolling overlay. */
+    .is-about-open header::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 35;
+        height: calc(var(--toggle-top) * 2 + var(--toggle-size));
+        border-bottom: 1px solid #000;
+        background: rgb(255 255 255 / 0.9);
+    }
+
+    /* Brush logo (frame 8): 86.3% wide, 34.4% above and 31.2% below it. */
+    .about__logo {
+        width: calc(100% / 0.863);
+        margin: -20.2% 0 -18.3% calc(-0.064 * 100% / 0.863);
+    }
+}
+
+@media (width < 40rem) {
+    .about__content {
+        padding: 6.5rem 1.3125rem 1.3125rem;
+    }
+}
+
 /* Focus styles for keyboard navigation */
 a:focus-visible,
 button:focus-visible {
@@ -177,7 +473,10 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     .slide,
     .slide picture,
-    [data-tone] {
+    [data-tone],
+    .about,
+    .about-toggle,
+    .about-toggle__icon {
         transition: none !important;
         animation: none !important;
     }
@@ -205,13 +504,6 @@ button:focus-visible {
 }
 
 @media (width < 57rem) {
-    footer a {
-        bottom: 1.5rem;
-        left: var(--margin);
-        right: auto;
-        text-align: left;
-    }
-
     .caption {
         max-width: none;
         line-height: 1.25;
@@ -232,10 +524,6 @@ button:focus-visible {
 }
 
 @media (width < 40rem) {
-    footer a {
-        font-size: 1.75rem;
-    }
-
     .not-found {
         font-size: 1.75rem;
     }

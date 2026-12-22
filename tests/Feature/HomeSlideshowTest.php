@@ -14,7 +14,6 @@ class HomeSlideshowTest extends TestCase
         parent::setUp();
 
         $this->setGlobals('settings', ['site_name' => 'studio guez', 'meta_description' => 'Bureau de graphisme.']);
-        $this->setGlobals('contact', ['email' => 'hello@studio-guez.ch']);
         $this->makePage('home', 'home', ['title' => 'Accueil']);
     }
 
@@ -78,11 +77,6 @@ class HomeSlideshowTest extends TestCase
         // The first slide's image is preloaded from the <head>.
         preg_match('/<source type="image\/webp" srcset="([^"]+)"/', $slides[0], $first);
         $this->assertStringContainsString('<link rel="preload" as="image" type="image/webp" imagesrcset="'.$first[1].'"', $html);
-    }
-
-    public function test_the_contact_email_comes_from_the_globals(): void
-    {
-        $this->get('/')->assertSee('href="mailto:hello@studio-guez.ch"', false);
     }
 
     /**

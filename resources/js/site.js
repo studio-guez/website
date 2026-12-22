@@ -1,9 +1,10 @@
 import { bindControls } from './controls';
-import { createLogo } from './logo';
+import { BRUSH_FRAME, createLogo, GEOMETRIC_FRAME } from './logo';
 import { createSlideshow } from './slideshow';
 import { applyTone, measureTone } from './tone';
 
 const root = document.querySelector('.slideshow');
+const isAboutOpen = () => document.documentElement.classList.contains('is-about-open');
 
 if (root) {
     const logo = createLogo(document.querySelector('header .logo'));
@@ -40,6 +41,19 @@ if (root) {
         bindControls(slideshow, {
             prevButton: document.querySelector('.prev-btn'),
             nextButton: document.querySelector('.next-btn'),
+            isActive: () => !isAboutOpen(),
         });
+
+        // Landing on /a-propos: the slideshow waits behind the overlay.
+        if (isAboutOpen()) {
+            slideshow.pause();
+        }
     }
 }
+
+// Big logo at the bottom of À propos: geometric on desktop, brush below
+// (as in the Figma). Keep the breakpoint in sync with resources/css/site.css.
+const compact = window.matchMedia('(max-width: 56.99rem)');
+const aboutFrame = () => (compact.matches ? BRUSH_FRAME : GEOMETRIC_FRAME);
+const aboutLogo = createLogo(document.querySelector('.about__logo'), { frame: aboutFrame() });
+compact.addEventListener('change', () => aboutLogo?.rest(aboutFrame()));

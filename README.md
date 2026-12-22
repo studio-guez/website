@@ -63,13 +63,18 @@ What lives where — keep it this way as the site grows:
 | **Globals** — facts used on every page | Site name, default SEO description and share image | `settings` (“Paramètres du site”) |
 | | E-mail, Instagram, postal address | `contact` |
 | **Pages** collection — one entry per URL | Home (`/`) | blueprint `home` |
-| | À propos (`/a-propos`, unpublished until its overlay ships) | blueprint `about` |
+| | À propos (`/a-propos`): shown as an overlay over the slideshow, the "+" toggle is hidden while it is unpublished | blueprint `about` |
 | **Projects** collection — portfolio | Title, discipline, date, collaborators, gallery | blueprint `project` |
 
 - Pages use `template: '@blueprint'`: a page type is a blueprint in
   `resources/blueprints/collections/pages/` plus a template in
   `resources/views/pages/` with the same handle. Every page blueprint imports the
   `seo` fieldset.
+- Home and À propos render the same one-page site (`partials/_site`): À propos
+  is the slideshow with its overlay open. `{{ about }}` (`app/Tags/About.php`)
+  exposes the published À propos page to every slideshow page, so the overlay
+  can also open without loading `/a-propos`. Its contact block reads the
+  `contact` global.
 - Projects have no URL yet. Adding project pages later only needs a `route` on
   `content/collections/projects.yaml` and a `projects/project` template.
 - Asset containers: `projects` (gallery images; `alt` and `photo_credit`) and
