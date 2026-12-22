@@ -93,6 +93,21 @@ The homepage slideshow is built from every image of every published project:
   `srcset`/`sizes` — and the `{{ slideshow }}` tag exposes it to Antlers.
 - The order is random on every request, so the page cannot be statically cached.
 
+### Front end
+
+- **Intro:** on the first page of a visit, the logo shows in black on white
+  for two seconds, then moves into the header (`resources/js/intro.js`).
+- **Slideshow:** autoplay every 5 s; click the left/right half, use the arrow
+  keys, or swipe (left = next). On desktop the pointer becomes an arrow
+  showing the direction (`cursor.js`).
+- **Logo:** plays one loop on every slide change and rests on the brush
+  "studio guez" (`logo.js`, frame 8 of `resources/images/studio-guez-logo.lottie`).
+- **Colours:** logo, caption, "+" and cursor turn white over dark images and
+  black over light ones, measured from the image beneath them (`tone.js`).
+- **À propos:** the "+" opens the overlay in place and switches the address
+  bar to `/a-propos` (`about.js`); `/a-propos` itself is server-rendered with
+  the overlay open, for SEO and direct links.
+
 ### Images
 
 Glide presets live in `config/statamic/assets.php`:

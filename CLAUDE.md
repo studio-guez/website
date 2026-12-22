@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Statamic 6 Pro (Laravel 13, PHP 8.4, SQLite) site for studio guez, a graphic design studio in Geneva. French only (`resources/sites.yaml`, site handle `fr`). Today it is one page — a full-screen GSAP slideshow built from the `projects` collection — but it is meant to grow into a multi-page site. Deployment mirrors `filogie.website` (GHCR image + self-hosted runners). See `README.md` for setup, deployment and content sync.
+Statamic 6 Pro (Laravel 13, PHP 8.4, SQLite) site for studio guez, a graphic design studio in Geneva. French only (`resources/sites.yaml`, site handle `fr`). Today it is one page — a full-screen GSAP slideshow built from the `projects` collection, with an À propos overlay at `/a-propos` — but it is meant to grow into a multi-page site. The layout follows the client's Figma (desktop 1728px, mobile 393px); measured values live as custom properties at the top of `resources/css/site.css`. Deployment mirrors `filogie.website` (GHCR image + self-hosted runners). See `README.md` for setup, deployment and content sync.
 
 ## Commands
 
@@ -30,7 +30,3 @@ CI (`.github/workflows/ci.yml`): `npm run build` → `pint --test` → `php arti
 - **SEO** — `App\Tags\Seo` (`{{ seo }}`) resolves page `seo` fieldset → `settings` global → defaults (titles via `App\Seo\Title`; homepage = entry with uri `/`, not the cascade's `is_homepage`, which is wrong in tests), builds JSON-LD from `contact`; `noindex` outside production. `/sitemap.xml` via `SitemapController`.
 - **JS** — `resources/js/site.js` wires `slideshow.js` (engine, emits `slideshow:transition`/`slideshow:change`), `controls.js` (input), `logo.js` (dotLottie), `tone.js` (draws the incoming slide into a tiny canvas and sets `data-tone="light|dark"` on every `[data-tone]` element from what lies beneath it; CSS turns them black or white), `about.js` (opens/closes the overlay with `history.pushState`, title swap, focus, `inert`, Escape/back button; the slideshow pauses while it is open), `intro.js` (arrival intro, once per session: decided before first paint by the inline script in `partials/_site` that sets `html.has-intro`; key `sg:intro` in sessionStorage — set it to skip the intro in browser tests), `cursor.js` (desktop-only arrow cursor following the mouse: direction by screen half, tone from the current slide, hidden over links/overlay/intro). `logo.js` must call `setWasmUrl()` before creating `<dotlottie-wc>` (the element starts loading the WASM when upgraded; otherwise it comes from jsDelivr), which is why the template renders a placeholder.
 - **Runtime constraints** — production containers have no writable `.env`, no Composer, no npm; config is cached on deploy, so read env through `config()` (e.g. `app.force_https`). `TRUSTED_PROXIES`/`FORCE_HTTPS` are required behind the host reverse proxy.
-
-## Planned next (PR 2, pending client validation)
-
-À propos overlay at `/a-propos` (server-rendered, opened without page load via `history.pushState`), "+" toggle, 2 s intro logo, single-loop logo, next slide entering from the right + swipe, no loading bar, desktop arrow cursor. The content model already supports it.
