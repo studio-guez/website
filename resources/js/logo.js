@@ -96,10 +96,11 @@ export function createLogo(placeholder, { frame = BRUSH_FRAME, step = 0, align =
          * next stop instead.
          *
          * @param {number} [duration] seconds
+         * @returns {Promise<void>} resolves once it has stopped
          */
         spin(duration = LOOP_DURATION) {
             const lottie = el.dotLottie;
-            if (!lottie?.isLoaded) return;
+            if (!lottie?.isLoaded) return Promise.resolve();
 
             const total = lottie.totalFrames;
             const current = { value: lottie.currentFrame };
@@ -112,13 +113,18 @@ export function createLogo(placeholder, { frame = BRUSH_FRAME, step = 0, align =
             }
 
             tween?.kill();
-            tween = gsap.to(current, {
-                value: end,
-                duration,
-                ease: 'power2.out',
-                onUpdate() {
-                    lottie.setFrame(current.value % total);
-                },
+
+            return new Promise((resolve) => {
+                tween = gsap.to(current, {
+                    value: end,
+                    duration,
+                    ease: 'power2.out',
+                    onUpdate() {
+                        lottie.setFrame(current.value % total);
+                    },
+                    onComplete: resolve,
+                    onInterrupt: resolve,
+                });
             });
         },
 

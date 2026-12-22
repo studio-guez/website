@@ -1,8 +1,11 @@
 import gsap from 'gsap';
 import { createLogo } from './logo';
 
-/** How long the logo stays on screen before the first photo (client brief). */
-const DISPLAY_TIME = 2000;
+/** Short beat between the end of the logo's loop and the transition. */
+const SETTLE_TIME = 150;
+
+/** How long the still logo shows when motion is reduced (no loop). */
+const REDUCED_MOTION_TIME = 1000;
 
 /** Longest wait for the logo animation to load before starting the clock. */
 const LOAD_WAIT = 1500;
@@ -11,15 +14,15 @@ const LOAD_WAIT = 1500;
 const TONE_WAIT = 1000;
 
 /**
- * Intro on every page load (/a-propos included): the logo for two seconds,
- * then it moves into the header while the page appears. html.has-intro is set
+ * Intro on every page load (/a-propos included): the logo plays its loop and,
+ * as soon as it stops, moves into the header while the page appears. html.has-intro is set
  * before the first paint by the inline script in
  * resources/views/partials/_site.antlers.html (so never without JavaScript).
  *
  * Its colours match the header logo over the first image — black on white,
  * or white on black — so the logo doesn't change colour when it lands. The
  * server picks them (App\Slideshow\LogoTone); the browser's own measurement
- * (`tone`) corrects them during the two seconds if it disagrees.
+ * (`tone`) corrects them while the logo spins if it disagrees.
  *
  * Any click, tap or key press skips it.
  *
@@ -68,10 +71,8 @@ export function playIntro({ intro, headerLogo, tone = Promise.resolve(null) }) {
         });
 
         Promise.race([logo.ready, wait(LOAD_WAIT)])
-            .then(() => {
-                if (!reducedMotion) logo.spin();
-                return wait(DISPLAY_TIME);
-            })
+            .then(() => (reducedMotion ? wait(REDUCED_MOTION_TIME) : logo.spin()))
+            .then(() => wait(SETTLE_TIME))
             .then(() => Promise.race([tone, wait(TONE_WAIT)]))
             .then(finish);
     });

@@ -95,12 +95,12 @@ The homepage slideshow is built from every image of every published project:
 
 ### Front end
 
-- **Intro:** on every page load, the logo shows for two seconds, then moves
-  into the header (`resources/js/intro.js`); any click, tap or key skips it.
+- **Intro:** on every page load, the logo plays its loop and, as soon as it
+  stops, moves into the header (`resources/js/intro.js`); any click, tap or key skips it.
   It is black on white, or white on black when the header logo will be white
   over the first photo, so the logo never changes colour as it lands: the
   server estimates it (`app/Slideshow/LogoTone.php`, cached per image) and
-  the browser corrects it during the two seconds if needed.
+  the browser corrects it while the logo spins if needed.
 - **Slideshow:** autoplay every 5 s; click the left/right half, use the arrow
   keys, or swipe (left = next). Manual changes are quicker than autoplay and
   can be chained. On desktop the pointer becomes an arrow
