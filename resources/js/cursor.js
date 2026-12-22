@@ -19,11 +19,13 @@ export function createCursor({ isActive, toneAt }) {
     const root = document.documentElement;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // GSAP moves the outer element; the circle inside scales and fades with CSS
+    // (GSAP would otherwise fold the CSS scale into its own transform).
     const cursor = document.createElement('div');
     cursor.className = 'cursor';
     cursor.dataset.tone = 'dark';
     cursor.setAttribute('aria-hidden', 'true');
-    cursor.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16M14 6l6 6-6 6"/></svg>';
+    cursor.innerHTML = '<div class="cursor__circle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 8h16M10 2l6 6-6 6"/></svg></div>';
     document.body.append(cursor);
 
     const follow = reducedMotion ? 0 : 0.2;
@@ -42,7 +44,7 @@ export function createCursor({ isActive, toneAt }) {
 
         if (show) {
             cursor.classList.toggle('is-previous', pointer.x < window.innerWidth / 2);
-            cursor.dataset.tone = toneAt(cursor.getBoundingClientRect());
+            cursor.dataset.tone = toneAt(cursor.firstElementChild.getBoundingClientRect());
         }
     }
 
