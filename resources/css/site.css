@@ -504,6 +504,51 @@ header .logo {
     }
 }
 
+/* Desktop arrow cursor (resources/js/cursor.js), same look as the "+" toggle. */
+.has-arrow-cursor,
+.has-arrow-cursor * {
+    cursor: none;
+}
+
+.cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    width: var(--toggle-size);
+    height: var(--toggle-size);
+    margin: calc(var(--toggle-size) / -2) 0 0 calc(var(--toggle-size) / -2);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.25);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity 0.3s ease, scale 0.5s var(--ease-soft), color 0.6s ease;
+}
+
+.cursor.is-visible {
+    opacity: 1;
+    scale: 1;
+}
+
+.cursor.is-visible.is-pressed {
+    scale: 0.88;
+}
+
+.cursor svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    transition: rotate 0.5s var(--ease-soft);
+}
+
+.cursor.is-previous svg {
+    rotate: 180deg;
+}
+
 /* Focus styles for keyboard navigation */
 a:focus-visible,
 button:focus-visible {
@@ -520,7 +565,9 @@ button:focus-visible {
     .about-toggle,
     .about-toggle__icon,
     .about-toggle__label,
-    header .logo {
+    header .logo,
+    .cursor,
+    .cursor svg {
         transition: none !important;
         animation: none !important;
     }
