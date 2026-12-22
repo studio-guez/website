@@ -1,5 +1,13 @@
 <header>
     <h1 class="sr-only">{{ seo }}{{ title | sanitize }}{{ /seo }}</h1>
     {{# Replaced by the animated <dotlottie-wc> logo in resources/js/logo.js. #}}
-    <span class="logo" role="img" aria-label="Logo {{ settings:site_name | sanitize }}"></span>
+    <span class="logo" data-tone="dark" role="img" aria-label="Logo {{ settings:site_name | sanitize }}"></span>
+
+    {{ about }}
+    <a class="about-toggle" href="{{ open ? home_url : url }}" aria-controls="a-propos" aria-expanded="{{ open ? 'true' : 'false' }}" data-tone="dark">
+        <span class="about-toggle__icon" aria-hidden="true"></span>
+        <span class="about-toggle__close">Fermer </span>
+        <span class="about-toggle__label">{{ title | sanitize }}</span>
+    </a>
+    {{ /about }}
 </header>

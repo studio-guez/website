@@ -19,7 +19,10 @@ class SeoTest extends TestCase
         ]);
         $this->setGlobals('contact', [
             'email' => 'hello@studio-guez.ch',
-            'instagram_url' => 'https://www.instagram.com/studioguez/',
+            'socials' => [
+                ['name' => 'Instagram', 'url' => 'https://www.instagram.com/studioguez/'],
+                ['name' => 'LinkedIn', 'url' => 'https://www.linkedin.com/company/studio-guez/'],
+            ],
             'street' => 'Route de la Galaise 23A',
             'postal_code' => '1228',
             'locality' => 'Plan-les-Ouates',
@@ -75,7 +78,7 @@ class SeoTest extends TestCase
         $this->assertSame('studio guez', $data['name']);
         $this->assertSame('hello@studio-guez.ch', $data['email']);
         $this->assertSame('Plan-les-Ouates', $data['address']['addressLocality']);
-        $this->assertSame(['https://www.instagram.com/studioguez/'], $data['sameAs']);
+        $this->assertSame(['https://www.instagram.com/studioguez/', 'https://www.linkedin.com/company/studio-guez/'], $data['sameAs']);
     }
 
     public function test_only_production_is_indexable(): void

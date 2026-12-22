@@ -61,15 +61,20 @@ What lives where — keep it this way as the site grows:
 | Where | What | Handle |
 | --- | --- | --- |
 | **Globals** — facts used on every page | Site name, default SEO description and share image | `settings` (“Paramètres du site”) |
-| | E-mail, Instagram, postal address | `contact` |
+| | E-mail, social networks, postal address | `contact` |
 | **Pages** collection — one entry per URL | Home (`/`) | blueprint `home` |
-| | À propos (`/a-propos`, unpublished until its overlay ships) | blueprint `about` |
+| | À propos (`/a-propos`): shown as an overlay over the slideshow, the "+" toggle is hidden while it is unpublished | blueprint `about` |
 | **Projects** collection — portfolio | Title, discipline, date, collaborators, gallery | blueprint `project` |
 
 - Pages use `template: '@blueprint'`: a page type is a blueprint in
   `resources/blueprints/collections/pages/` plus a template in
   `resources/views/pages/` with the same handle. Every page blueprint imports the
   `seo` fieldset.
+- Home and À propos render the same one-page site (`partials/_site`): À propos
+  is the slideshow with its overlay open. `{{ about }}` (`app/Tags/About.php`)
+  exposes the published À propos page to every slideshow page, so the overlay
+  can also open without loading `/a-propos`. Its contact block reads the
+  `contact` global.
 - Projects have no URL yet. Adding project pages later only needs a `route` on
   `content/collections/projects.yaml` and a `projects/project` template.
 - Asset containers: `projects` (gallery images; `alt` and `photo_credit`) and
@@ -87,6 +92,27 @@ The homepage slideshow is built from every image of every published project:
   caption `Title – discipline`, orientation from the image's dimensions,
   `srcset`/`sizes` — and the `{{ slideshow }}` tag exposes it to Antlers.
 - The order is random on every request, so the page cannot be statically cached.
+
+### Front end
+
+- **Intro:** on every page load, the logo plays its loop from a random
+  letterform and, as soon as it stops, moves into the header (`resources/js/intro.js`); any click, tap or key skips it.
+  It is black on white, or white on black when the header logo will be white
+  over the first photo, so the logo never changes colour as it lands: the
+  server estimates it (`app/Slideshow/LogoTone.php`, cached per image) and
+  the browser corrects it while the logo spins if needed.
+- **Slideshow:** autoplay every 5 s; click the left/right half, use the arrow
+  keys, or swipe (left = next). Manual changes are quicker than autoplay and
+  can be chained. On desktop the pointer becomes an arrow
+  showing the direction (`cursor.js`).
+- **Logo:** takes over the intro's letterform (`logo.js`,
+  `resources/images/studio-guez-logo.lottie`); every slide change plays one
+  loop and stops one letterform further.
+- **Colours:** logo, caption, "+" and cursor turn white over dark images and
+  black over light ones, measured from the image beneath them (`tone.js`).
+- **À propos:** the "+" opens the overlay in place and switches the address
+  bar to `/a-propos` (`about.js`); `/a-propos` itself is server-rendered with
+  the overlay open, for SEO and direct links.
 
 ### Images
 

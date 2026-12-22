@@ -26,13 +26,22 @@ class Slides
     /** Slides whose image loads immediately; the others wait for window.load. */
     private const EAGER_SLIDES = 2;
 
-    /** Breakpoint below which the mobile layout applies (matches site.css). */
-    private const MOBILE_MAX = '56.99rem';
+    /** Breakpoints and spacing of resources/css/site.css. */
+    private const TABLET_MAX = '56.99rem';
+
+    private const PHONE_MAX = '39.99rem';
+
+    private const TABLET_MARGINS = '3rem';
+
+    private const PHONE_MARGINS = '1.375rem';
+
+    /** --portrait-inset, above and below portrait images on desktop. */
+    private const PORTRAIT_INSETS = '11.625rem';
 
     /** @var list<array<string, mixed>>|null */
     private ?array $slides = null;
 
-    public function __construct(private SlideOrder $order) {}
+    public function __construct(private SlideOrder $order, private LogoTone $logoTone) {}
 
     /**
      * @return list<array<string, mixed>>
@@ -67,18 +76,33 @@ class Slides
         $groups = $this->projects()
             ->mapWithKeys(fn (Entry $project) => [
                 $project->id() => $this->images($project)
-                    ->map(fn (Asset $image) => $this->slide($project, $image))
+                    ->map(fn (Asset $image) => ['image' => $image, 'slide' => $this->slide($project, $image)])
                     ->values()
                     ->all(),
             ])
             ->all();
 
         return collect($this->order->arrange($groups))
-            ->map(fn (array $slide, int $position) => $slide + [
+            ->map(fn (array $item, int $position) => $item['slide'] + [
                 'eager' => $position < self::EAGER_SLIDES,
                 'priority' => $position === 0,
+                // Only the first image is seen behind the intro.
+                'intro_classes' => $position === 0 ? $this->introClasses($item['image']) : '',
             ])
             ->all();
+    }
+
+    /**
+     * html classes giving the intro the colours the header logo will have over
+     * this image: `intro-dark-wide` / `intro-dark-narrow` when it will be white.
+     */
+    private function introClasses(Asset $image): string
+    {
+        return collect($this->logoTone->for($image))
+            ->filter(fn (string $tone) => $tone === 'dark')
+            ->keys()
+            ->map(fn (string $layout) => "intro-dark-{$layout}")
+            ->implode(' ');
     }
 
     /**
@@ -153,17 +177,18 @@ class Slides
     }
 
     /**
-     * Rendered width of the image, mirroring the CSS in resources/css/site.css:
-     * - landscape: full-bleed cover on desktop, contained with 1.5rem gutters on mobile;
-     * - portrait: full viewport height (contain on desktop, cover on mobile).
+     * Rendered width of the image, mirroring resources/css/site.css:
+     * - landscape: full-bleed cover on desktop, contained between the side margins below;
+     * - portrait: contained between the top/bottom insets on desktop, full-height cover below.
      */
     private function sizes(string $orientation, float $ratio): string
     {
         if ($orientation === 'portrait') {
-            return "calc(100vh * {$ratio})";
+            return '(max-width: '.self::TABLET_MAX.") calc(100vh * {$ratio}), calc((100vh - ".self::PORTRAIT_INSETS.") * {$ratio})";
         }
 
-        return '(max-width: '.self::MOBILE_MAX.') calc(100vw - 3rem), 100vw';
+        return '(max-width: '.self::PHONE_MAX.') calc(100vw - '.self::PHONE_MARGINS.'), '
+            .'(max-width: '.self::TABLET_MAX.') calc(100vw - '.self::TABLET_MARGINS.'), 100vw';
     }
 
     private function url(Asset $image, string $preset): string

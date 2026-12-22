@@ -14,7 +14,6 @@ class HomeSlideshowTest extends TestCase
         parent::setUp();
 
         $this->setGlobals('settings', ['site_name' => 'studio guez', 'meta_description' => 'Bureau de graphisme.']);
-        $this->setGlobals('contact', ['email' => 'hello@studio-guez.ch']);
         $this->makePage('home', 'home', ['title' => 'Accueil']);
     }
 
@@ -57,7 +56,7 @@ class HomeSlideshowTest extends TestCase
         preg_match_all('/ (\d+)w/', html_entity_decode($webp[1]), $widths);
 
         $this->assertSame(['640', '828', '1000'], $widths[1]);
-        $this->assertStringContainsString('sizes="calc(100vh * 0.6667)"', $html);
+        $this->assertStringContainsString('sizes="(max-width: 56.99rem) calc(100vh * 0.6667), calc((100vh - 11.625rem) * 0.6667)"', $html);
     }
 
     public function test_the_first_slides_load_eagerly_and_the_others_are_deferred(): void
@@ -78,11 +77,6 @@ class HomeSlideshowTest extends TestCase
         // The first slide's image is preloaded from the <head>.
         preg_match('/<source type="image\/webp" srcset="([^"]+)"/', $slides[0], $first);
         $this->assertStringContainsString('<link rel="preload" as="image" type="image/webp" imagesrcset="'.$first[1].'"', $html);
-    }
-
-    public function test_the_contact_email_comes_from_the_globals(): void
-    {
-        $this->get('/')->assertSee('href="mailto:hello@studio-guez.ch"', false);
     }
 
     /**
