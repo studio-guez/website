@@ -1,11 +1,19 @@
 import gsap from 'gsap';
 
+/** Seconds each image stays before autoplay moves on. */
 const DISPLAY_DURATION = 5;
-const SLIDE_DURATION = 1.5;
+
+/** Transition length for autoplay, and for clicks, keys and swipes (snappier). */
+const AUTO_DURATION = 1.5;
+const MANUAL_DURATION = 0.9;
+
+/** A transition still running when another is asked for finishes within this. */
+const HURRY_DURATION = 0.12;
+
 const PARALLAX_AMOUNT = 0.8;
 const ZOOM_START = 1.2;
 const ZOOM_END = 1;
-const MAX_QUEUE = 10;
+const MAX_QUEUE = 4;
 
 /**
  * GSAP slideshow engine for the `.slide` figures rendered by
@@ -33,6 +41,7 @@ export function createSlideshow(root, { caption = null } = {}) {
     let isAnimating = false;
     let isPaused = false;
     let autoAdvanceTimer = null;
+    let timeline = null;
 
     function showCaption(slide) {
         if (caption) {
@@ -48,28 +57,41 @@ export function createSlideshow(root, { caption = null } = {}) {
     function scheduleAutoAdvance() {
         cancelAutoAdvance();
         if (isPaused || reducedMotion.matches || total < 2) return;
-        autoAdvanceTimer = gsap.delayedCall(DISPLAY_DURATION, next);
+        autoAdvanceTimer = gsap.delayedCall(DISPLAY_DURATION, () => enqueue(1, AUTO_DURATION));
     }
 
     /**
-     * @param {number} targetIndex
+     * Queues a step. Steps (not target indexes) are queued so that several
+     * quick clicks move several images.
+     *
      * @param {1|-1} direction side the new slide enters from: 1 = right (next), -1 = left (previous)
+     * @param {number} duration seconds
      */
-    function enqueue(targetIndex, direction) {
+    function enqueue(direction, duration) {
         if (queue.length >= MAX_QUEUE) return;
-        queue.push({ targetIndex, direction });
+        queue.push({ direction, duration });
         cancelAutoAdvance();
-        processQueue();
+
+        if (isAnimating) {
+            hurry(timeline);
+        } else {
+            processQueue();
+        }
+    }
+
+    /** Speeds a running transition up so it ends within HURRY_DURATION. */
+    function hurry(transition) {
+        const remaining = transition.duration() - transition.time();
+        if (remaining > HURRY_DURATION) {
+            transition.timeScale(remaining / HURRY_DURATION);
+        }
     }
 
     function processQueue() {
         if (isAnimating || queue.length === 0) return;
 
-        const { targetIndex, direction } = queue.shift();
-        if (targetIndex === currentIndex) {
-            processQueue();
-            return;
-        }
+        const { direction, duration } = queue.shift();
+        const targetIndex = (currentIndex + direction + total) % total;
 
         isAnimating = true;
 
@@ -97,10 +119,10 @@ export function createSlideshow(root, { caption = null } = {}) {
         gsap.set(fromPic, { scale: ZOOM_END });
 
         root.dispatchEvent(new CustomEvent('slideshow:transition', {
-            detail: { from: currentIndex, to: targetIndex, direction, duration: SLIDE_DURATION, slide: toSlide },
+            detail: { from: currentIndex, to: targetIndex, direction, duration, slide: toSlide },
         }));
 
-        const tl = gsap.timeline({
+        timeline = gsap.timeline({
             onComplete() {
                 gsap.set(fromSlide, { visibility: 'hidden', zIndex: 0 });
                 fromSlide.setAttribute('aria-hidden', 'true');
@@ -121,22 +143,25 @@ export function createSlideshow(root, { caption = null } = {}) {
         });
 
         // New slide slides in with zoom out + clip-path reveal.
-        tl.to(toSlide, { xPercent: 0, clipPath: clipTo, duration: SLIDE_DURATION, ease: 'expo.out' }, 0);
-        tl.to(toPic, { scale: ZOOM_END, duration: SLIDE_DURATION, ease: 'expo.out' }, 0);
+        timeline.to(toSlide, { xPercent: 0, clipPath: clipTo, duration, ease: 'expo.out' }, 0);
+        timeline.to(toPic, { scale: ZOOM_END, duration, ease: 'expo.out' }, 0);
 
         // Old slide parallaxes out with zoom in.
-        tl.to(fromSlide, { xPercent: -direction * PARALLAX_AMOUNT * 100, duration: SLIDE_DURATION, delay: SLIDE_DURATION * 0.1, ease: 'expo.out' }, 0);
-        tl.to(fromPic, { scale: ZOOM_START, duration: SLIDE_DURATION, delay: SLIDE_DURATION * 0.1, ease: 'expo.in' }, 0);
+        timeline.to(fromSlide, { xPercent: -direction * PARALLAX_AMOUNT * 100, duration, delay: duration * 0.1, ease: 'expo.out' }, 0);
+        timeline.to(fromPic, { scale: ZOOM_START, duration, delay: duration * 0.1, ease: 'expo.in' }, 0);
+
+        // More steps waiting: don't linger on this one.
+        if (queue.length > 0) hurry(timeline);
 
         showCaption(toSlide);
     }
 
     function next() {
-        enqueue((currentIndex + 1) % total, 1);
+        enqueue(1, MANUAL_DURATION);
     }
 
     function prev() {
-        enqueue((currentIndex - 1 + total) % total, -1);
+        enqueue(-1, MANUAL_DURATION);
     }
 
     function pause() {
